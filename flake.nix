@@ -34,6 +34,10 @@
         tetron-wm = final.callPackage ./pkgs/tetron-wm.nix { src = tetron-wm-src; version = "0.15.25"; catalogSrc = tetron-appstore-src; };
         tetron-tui = final.callPackage ./pkgs/tetron-tui.nix { src = tetron-tui-src; version = "0.15.3"; };
         casttui = final.callPackage ./pkgs/casttui.nix { src = casttui-src; version = "0.15.1"; };
+        # Release zip, not source: the hash is the release's .zip.sha256.
+        tetron-ladybird = final.callPackage ./pkgs/tetron-ladybird.nix {
+          version = "0.15.0"; sha256 = "a3ea91323413ebf65a4d86cff1f96cd80b30d306e7f834cdae66b04c3349ae24";
+        };
         tetronos-ssh-temp = final.callPackage ./pkgs/tetronos-ssh-temp.nix { src = tetron-os-src; };
         libxkbcommon-console = final.callPackage ./pkgs/libxkbcommon-console.nix { };
         # kmscon 10.0.4 with the touchpad tap patch, under its own name so
@@ -93,6 +97,7 @@
         tetron-wm = import ./modules/tetron-wm.nix self;
         tetron-console = import ./modules/tetron-console.nix self;
         casttui = import ./modules/casttui.nix self;
+        tetron-ladybird = import ./modules/tetron-ladybird.nix self;
       };
       sharedModules = lib.attrValues componentModules ++ [ ./modules/edition.nix ./modules/no-gui.nix ./modules/firmware-wifi.nix ./modules/base.nix ./modules/sound.nix ./modules/branding.nix ./modules/storage.nix ];
       # What an installed machine's host flake gets as its tetron-nixos copy.
@@ -126,7 +131,7 @@
           inherit (p) tetron tetron-wm tetron-tui casttui tetronos-ssh-temp;
           kmscon = p.kmscon-tetron;
         } // lib.optionalAttrs (sys == system) {
-          inherit (pkgs) tetron-nixos-install;
+          inherit (pkgs) tetron-nixos-install tetron-ladybird;
           iso = self.nixosConfigurations.iso.config.system.build.isoImage;
           iso-baseline = self.nixosConfigurations.iso-baseline.config.system.build.isoImage;
           default = self.packages.${system}.iso;

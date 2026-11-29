@@ -16,12 +16,14 @@ Each part of the tetron suite installs on its own, as `apt install tetron-tui` d
 | [tetron-wm](https://github.com/tetronos/tetron-wm), the desktop for your terminal | `tetron-wm` | `programs.tetron-wm` (`desktop.enable` adds its fonts and tools) |
 | kmscon with touchpad tap, tetron-wm on tty1 | `kmscon` | `services.tetron-console` |
 | [casttui](https://github.com/tetronos/casttui), cast to a Chromecast | `casttui` | `programs.casttui` |
+| [tetron-ladybird](https://github.com/tetronos/tetron-ladybird), a web browser for the terminal on the Ladybird engine (x86_64 only: the release build, patched for Nix) | `tetron-ladybird` | `programs.tetron-ladybird` (adds the fonts it needs) |
 
 ### Any Linux with Nix
 
 ```sh
 nix profile install github:tetronos/tetron-nixos#tetron-tui
 nix run github:tetronos/tetron-nixos#casttui        # try without installing
+nix profile install github:tetronos/tetron-nixos#tetron-ladybird   # outside NixOS, also have a monospace font such as DejaVu Sans Mono
 ```
 
 The tetron daemon needs a system service: on NixOS use the module below; elsewhere `sudo $(command -v tetron) install`. From tetron v0.15.7 the unit names your profile link (`~/.nix-profile/bin/tetron`), so it survives `nix profile upgrade`.
