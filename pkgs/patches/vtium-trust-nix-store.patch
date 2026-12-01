@@ -1,0 +1,15 @@
+--- a/crates/vtium-settings/src/file.rs
++++ b/crates/vtium-settings/src/file.rs
+@@ -109,7 +109,11 @@
+                 uid,
+             });
+         }
+-        if mode & 0o022 != 0 {
++        // TetronOS on NixOS: the Nix store is root's, sticky, and writable by the build group
++        // only (mode 1775); its entries are root's and read-only, and the sticky bit keeps a
++        // build user from replacing them. Trust that one directory as if not group-writable.
++        let nix_store = dir && uid == 0 && mode & 0o1000 != 0 && mode & 0o002 == 0 && path == Path::new("/nix/store");
++        if mode & 0o022 != 0 && !nix_store {
+             return Err(Untrusted::Writable {
+                 path: quoted(),
+                 mode: mode & 0o7777,
