@@ -3,8 +3,8 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-    tetron-src = { url = "github:tetronos/tetron/v0.15.7"; flake = false; };
-    tetron-wm-src = { url = "github:tetronos/tetron-wm/v0.15.25"; flake = false; };
+    tetron-src = { url = "github:tetronos/tetron/v0.15.9"; flake = false; };
+    tetron-wm-src = { url = "github:tetronos/tetron-wm/v0.15.34"; flake = false; };
     # Same kmscon as the Debian TetronOS (10.0.4); nixpkgs 26.05 ships 9.3.5,
     # which the touchpad patch does not fit (src/config.c and friends differ).
     kmscon-src = { url = "github:kmscon/kmscon/v10.0.4"; flake = false; };
@@ -12,9 +12,9 @@
     libtsm-src = { url = "github:kmscon/libtsm/v4.8.0"; flake = false; };
     # The tetron-catalog git crate include_str!s ../../../assets/catalog.json, a file
     # outside the crate, so cargo vendoring drops it. Pinned to the rev in the
-    # tetron-wm v0.15.25 Cargo.lock; must move with it.
-    tetron-appstore-src = { url = "github:tetronos/tetron-appstore/c7cee998afd6cedf521e928bb6bb19e1dade0640"; flake = false; };
-    tetron-tui-src = { url = "github:tetronos/tetron-tui/v0.15.3"; flake = false; };
+    # tetron-wm v0.15.34 Cargo.lock; must move with it.
+    tetron-appstore-src = { url = "github:tetronos/tetron-appstore/eabf24711079d0167df33b132c1a08c241d62e36"; flake = false; };
+    tetron-tui-src = { url = "github:tetronos/tetron-tui/v0.15.5"; flake = false; };
     casttui-src = { url = "github:tetronos/casttui/v0.15.1"; flake = false; };
     # Debian TetronOS sources reused here (tetronos-ssh-temp). tetron-os main.
     tetron-os-src = { url = "github:tetronos/tetron-os/cc235c0ec16f76daa32a8b3308f8117159515a9d"; flake = false; };
@@ -30,15 +30,17 @@
       # nixpkgs package, so a desktop NixOS or any distro with Nix can use it
       # and every dependency comes from cache.nixos.org.
       suite = final: prev: {
-        tetron = final.callPackage ./pkgs/tetron.nix { src = tetron-src; version = "0.15.7"; };
-        tetron-wm = final.callPackage ./pkgs/tetron-wm.nix { src = tetron-wm-src; version = "0.15.25"; catalogSrc = tetron-appstore-src; };
-        tetron-tui = final.callPackage ./pkgs/tetron-tui.nix { src = tetron-tui-src; version = "0.15.3"; };
+        tetron = final.callPackage ./pkgs/tetron.nix { src = tetron-src; version = "0.15.9"; };
+        tetron-wm = final.callPackage ./pkgs/tetron-wm.nix { src = tetron-wm-src; version = "0.15.34"; catalogSrc = tetron-appstore-src; };
+        tetron-tui = final.callPackage ./pkgs/tetron-tui.nix { src = tetron-tui-src; version = "0.15.5"; };
         casttui = final.callPackage ./pkgs/casttui.nix { src = casttui-src; version = "0.15.1"; };
         # Release zip, not source: the hash is the release's .zip.sha256.
         tetron-ladybird = final.callPackage ./pkgs/tetron-ladybird.nix {
-          version = "0.15.0"; sha256 = "a3ea91323413ebf65a4d86cff1f96cd80b30d306e7f834cdae66b04c3349ae24";
+          version = "0.15.3"; sha256 = "3335acaf0387d904186f845801ff7817faec448e7359a0ddb64d58687a85e91f";
         };
         tetronos-ssh-temp = final.callPackage ./pkgs/tetronos-ssh-temp.nix { src = tetron-os-src; };
+        # The console on the VTs (as on the Debian TetronOS); kmscon is the fallback.
+        vtium = final.callPackage ./pkgs/vtium.nix { libxkbcommon = final.libxkbcommon-console; };
         libxkbcommon-console = final.callPackage ./pkgs/libxkbcommon-console.nix { };
         # kmscon 10.0.4 with the touchpad tap patch, under its own name so
         # nixpkgs' kmscon stays; libtsm 4.8 is private to it.
@@ -131,7 +133,7 @@
           inherit (p) tetron tetron-wm tetron-tui casttui tetronos-ssh-temp;
           kmscon = p.kmscon-tetron;
         } // lib.optionalAttrs (sys == system) {
-          inherit (pkgs) tetron-nixos-install tetron-ladybird;
+          inherit (pkgs) tetron-nixos-install tetron-ladybird vtium;
           iso = self.nixosConfigurations.iso.config.system.build.isoImage;
           iso-baseline = self.nixosConfigurations.iso-baseline.config.system.build.isoImage;
           default = self.packages.${system}.iso;

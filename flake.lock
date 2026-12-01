@@ -105,17 +105,17 @@
     "tetron-appstore-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795047053,
-        "narHash": "sha256-m5OuuZRpAyG9VbRxSkViuKNvVyGT/YszrssL01NCYhM=",
+        "lastModified": 1796113098,
+        "narHash": "sha256-HKZ6nVaBn2MPUqtbWH1hveEjTbOf9G+SxcVeOne1wZw=",
         "owner": "tetronos",
         "repo": "tetron-appstore",
-        "rev": "c7cee998afd6cedf521e928bb6bb19e1dade0640",
+        "rev": "eabf24711079d0167df33b132c1a08c241d62e36",
         "type": "github"
       },
       "original": {
         "owner": "tetronos",
         "repo": "tetron-appstore",
-        "rev": "c7cee998afd6cedf521e928bb6bb19e1dade0640",
+        "rev": "eabf24711079d0167df33b132c1a08c241d62e36",
         "type": "github"
       }
     },
@@ -139,16 +139,16 @@
     "tetron-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795510796,
-        "narHash": "sha256-hibbxnZKbumsbVLLnTebsi1orciIj0BtnjpWdr/ErF4=",
+        "lastModified": 1795857551,
+        "narHash": "sha256-qFEW/H+P48Pd468TcU0+pP4jzkKpypMSH0TgQBgzqTE=",
         "owner": "tetronos",
         "repo": "tetron",
-        "rev": "b1e3db909b8e67a1a6909e07a77561dd324dd3ff",
+        "rev": "3b779fb9eaa199ddbdaa507fdb27371531b7e466",
         "type": "github"
       },
       "original": {
         "owner": "tetronos",
-        "ref": "v0.15.7",
+        "ref": "v0.15.9",
         "repo": "tetron",
         "type": "github"
       }
@@ -156,16 +156,16 @@
     "tetron-tui-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795151411,
-        "narHash": "sha256-9UySGlmwdTK+slQo8IixyTkYLdSdDDY6gr5DPXERss8=",
+        "lastModified": 1796114161,
+        "narHash": "sha256-F+LArrBpdH8dfArEJZnN5aCjEaxc3kOyiU2hdAGL5r8=",
         "owner": "tetronos",
         "repo": "tetron-tui",
-        "rev": "9290f9b4c71816a2ed04867b7c0c82036eaa82e7",
+        "rev": "0fe130895d32f29b6f66db44f6716b693408bdee",
         "type": "github"
       },
       "original": {
         "owner": "tetronos",
-        "ref": "v0.15.3",
+        "ref": "v0.15.5",
         "repo": "tetron-tui",
         "type": "github"
       }
@@ -173,16 +173,16 @@
     "tetron-wm-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795593699,
-        "narHash": "sha256-Y2vAlBGTqGd3uv1zQACn3hfCtc534DvW14LiJ2OjRqs=",
+        "lastModified": 1796113373,
+        "narHash": "sha256-UhZNxvahLMpgu6tiWSu89A8cP5c3PfMfuf3uIA0nK/Q=",
         "owner": "tetronos",
         "repo": "tetron-wm",
-        "rev": "02ecae68fb2892533ab29bcf1e122bd33d6f2086",
+        "rev": "6a160bad6763e3c2fc293e97817c8904bbc80c99",
         "type": "github"
       },
       "original": {
         "owner": "tetronos",
-        "ref": "v0.15.25",
+        "ref": "v0.15.34",
         "repo": "tetron-wm",
         "type": "github"
       }
