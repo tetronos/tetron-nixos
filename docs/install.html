@@ -137,7 +137,7 @@
 <section id="any"><div class="wrap">
   <p class="eyebrow">1</p>
   <h2>Any Linux with Nix.</h2>
-  <p class="lede">x86_64 and aarch64. Packages: <code>tetron</code>, <code>tetron-tui</code>, <code>tetron-wm</code>, <code>casttui</code>, <code>kmscon</code>. macOS: use the release binaries of each project.</p>
+  <p class="lede">x86_64 and aarch64. Packages: <code>tetron</code>, <code>tetron-tui</code>, <code>tetron-wm</code>, <code>casttui</code>, <code>kmscon</code>, <code>vtium</code> (x86_64). macOS: use the release binaries of each project.</p>
   <pre>nix run github:tetronos/tetron-nixos#casttui          # try it, nothing installed
 nix profile install github:tetronos/tetron-nixos#tetron-tui
 nix profile upgrade tetron-tui                        # later</pre>
@@ -170,7 +170,7 @@ tetron --help</pre>
   <ul class="limits">
     <li><b><code>services.tetron</code></b> runs the mesh daemon; <code>operator</code> is the user who manages it without sudo.</li>
     <li><b><code>programs.tetron-wm</code></b> installs the desktop; <code>desktop.enable</code> adds its fonts and tools.</li>
-    <li><b><code>services.tetron-console</code></b> replaces the login on the virtual consoles with kmscon and tetron-wm on tty1. Use it on a machine without a display manager.</li>
+    <li><b><code>services.tetron-console</code></b> replaces the login on the virtual consoles: VTium on tty1 (kmscon takes over if it fails, and runs on the other VTs; <code>console = "kmscon"</code> for kmscon only), with tetron-wm on tty1. Use it on a machine without a display manager.</li>
     <li><b><code>programs.casttui</code></b> installs casttui; <code>openFirewall</code> opens the ports Chromecast needs (45000 to 47000).</li>
     <li><b><code>tetron-nixos.nixosModules.default</code></b> is the whole TetronOS system: all parts plus the no-GUI console base, sound, wifi firmware and branding. It is what the live ISO and the installer set up.</li>
   </ul>

@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="images/icon.svg">
 <script>try{var t=localStorage.getItem("theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}</script>
 <title>TetronOS on NixOS: the whole system in one flake</title>
-<meta name="description" content="tetron-nixos is the NixOS flavor of TetronOS: a kmscon console, the tetron-wm terminal desktop and the tetron mesh VPN, declared in one flake. Every part also installs on any Linux with Nix.">
+<meta name="description" content="tetron-nixos is the NixOS flavor of TetronOS: a VTium console with pictures, the tetron-wm terminal desktop and the tetron mesh VPN, declared in one flake. Every part also installs on any Linux with Nix.">
 <style>
   :root { --bg:#0e1116; --surface:#161b22; --surface-2:#1e252e; --fg:#e6eaf0; --muted:#98a3b1; --border:#2a323d;
     --accent:#7ee0b0; --accent-2:#8fb8dc; --warn:#e0a96b; --bad:#e07b7b;
@@ -132,15 +132,15 @@
   <h1>TetronOS, <em>declared</em> in one file.</h1>
   <p class="lede">tetron-nixos is the NixOS flavor of <a href="https://tetronos.github.io/tetron-os/">TetronOS</a>: the same truecolor console, the same tetron-wm desktop made of text, the same private tetron mesh. The whole system comes from one flake, every change is a generation you can roll back, and every part also installs on the Linux you already have.</p>
   <div class="warnbox"><b style="color:var(--warn)">Early.</b> The live ISO and the installer work, but there is no published release yet. Build the ISO yourself (below) or add single parts to your system today.</div>
-  <div class="pills"><span class="pill">NixOS 26.05</span><span class="pill">kmscon console</span><span class="pill">tetron-wm desktop</span><span class="pill">tetron mesh VPN</span><span class="pill">flake</span><span class="pill">x86_64 and aarch64 packages</span></div>
+  <div class="pills"><span class="pill">NixOS 26.05</span><span class="pill">VTium console</span><span class="pill">tetron-wm desktop</span><span class="pill">tetron mesh VPN</span><span class="pill">flake</span><span class="pill">x86_64 and aarch64 packages</span></div>
   <p style="margin-top:1.4rem"><a class="btn" href="install.html">Install guide</a><a class="btn ghost" href="https://github.com/tetronos/tetron-nixos">tetron-nixos on GitHub</a></p>
 </div></header>
 
 <section id="iso"><div class="wrap">
   <p class="eyebrow">Live ISO</p>
   <h2>Download or build the live ISO.</h2>
-  <p class="lede">A live system for USB or a VM, 778 MB: it boots into the tetron-wm desktop, mounts drives without sudo, and carries the installer, so it can put TetronOS on a disk.</p>
-  <a class="btn" href="https://github.com/tetronos/tetron-nixos/releases/download/v0.15.8/tetronos-nixos-0.15.8-x86_64-linux.iso">Download v0.15.8 (778 MB)</a><a class="btn ghost" href="https://github.com/tetronos/tetron-nixos/releases/tag/v0.15.8">Release notes and SHA256</a>
+  <p class="lede">A live system for USB or a VM, 789 MB: it boots into the tetron-wm desktop, mounts drives without sudo, and carries the installer, so it can put TetronOS on a disk.</p>
+  <a class="btn" href="https://github.com/tetronos/tetron-nixos/releases/download/v0.15.9/tetronos-nixos-0.15.9-x86_64-linux.iso">Download v0.15.9 (789 MB)</a><a class="btn ghost" href="https://github.com/tetronos/tetron-nixos/releases/tag/v0.15.9">Release notes and SHA256</a>
   <p class="sub">Or build it yourself:</p>
   <pre>nix build github:tetronos/tetron-nixos#iso
 ls result/iso/</pre>
@@ -156,7 +156,7 @@ ls result/iso/</pre>
     <tr><td><a href="https://tetronos.github.io/tetron/">tetron</a>, the mesh daemon and CLI</td><td><code>tetron</code></td><td><code>services.tetron</code></td></tr>
     <tr><td><a href="https://github.com/tetronos/tetron-tui">tetron-tui</a>, the mesh dashboard</td><td><code>tetron-tui</code></td><td><code>programs.tetron-tui</code></td></tr>
     <tr><td><a href="https://tetronos.github.io/tetron-wm/">tetron-wm</a>, the terminal desktop</td><td><code>tetron-wm</code></td><td><code>programs.tetron-wm</code></td></tr>
-    <tr><td>kmscon with touchpad tap, tetron-wm on tty1</td><td><code>kmscon</code></td><td><code>services.tetron-console</code></td></tr>
+    <tr><td>VTium on tty1 (pictures, touchpad tap), kmscon as fallback, tetron-wm on tty1</td><td><code>vtium</code>, <code>kmscon</code></td><td><code>services.tetron-console</code></td></tr>
     <tr><td><a href="https://github.com/tetronos/casttui">casttui</a>, cast to a Chromecast</td><td><code>casttui</code></td><td><code>programs.casttui</code></td></tr>
   </table></div>
   <div class="install" style="margin-top:1.4rem"><span class="p">$</span><code id="cmd">nix profile install github:tetronos/tetron-nixos#tetron-tui</code><button class="copy" id="copy" type="button">copy</button></div>
@@ -182,7 +182,7 @@ ls result/iso/</pre>
   <p class="eyebrow">Status</p>
   <h2>Where it stands.</h2>
   <ul class="limits">
-    <li><b>Done:</b> the live ISO, published (v0.15.8), boots on BIOS and UEFI; installer (<code>tetron-nixos-install</code>, reads one <code>install.json</code>, partitions with disko); the five parts as packages and modules; a signed binary cache.</li>
+    <li><b>Done:</b> the live ISO, published (v0.15.9, VTium console), boots on BIOS and UEFI; installer (<code>tetron-nixos-install</code>, reads one <code>install.json</code>, partitions with disko); the five parts as packages and modules; a signed binary cache.</li>
     <li><b>Next:</b> an installer with a terminal UI, disk encryption and swap options, and an offline closure in the ISO.</li>
     <li><b>Versions:</b> the suite moves in step on 0.15.x, the same as the Debian flavor.</li>
   </ul>

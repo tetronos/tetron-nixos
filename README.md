@@ -1,6 +1,6 @@
 # tetron-nixos
 
-NixOS flavour of [TetronOS](https://github.com/tetronos/tetron-os): kmscon console, tetron-wm, tetron mesh. Everything is declarative, built from one flake. Status: early; the live ISO and installer work, not released.
+NixOS flavour of [TetronOS](https://github.com/tetronos/tetron-os): VTium console (kmscon as fallback), tetron-wm, tetron mesh. Everything is declarative, built from one flake. Status: early; the live ISO and installer work, not released.
 
 - Spec (libspec): `spec/`. Spec first, code second.
 - Planning docs live in `DO-NOT-COMMIT/` (not published).
@@ -14,7 +14,7 @@ Each part of the tetron suite installs on its own, as `apt install tetron-tui` d
 | [tetron](https://github.com/tetronos/tetron), the mesh daemon and CLI | `tetron` | `services.tetron` |
 | [tetron-tui](https://github.com/tetronos/tetron-tui) | `tetron-tui` | `programs.tetron-tui` |
 | [tetron-wm](https://github.com/tetronos/tetron-wm), the desktop for your terminal | `tetron-wm` | `programs.tetron-wm` (`desktop.enable` adds its fonts and tools) |
-| kmscon with touchpad tap, tetron-wm on tty1 | `kmscon` | `services.tetron-console` |
+| VTium on tty1 (Kitty and sixel pictures, touchpad tap; x86_64), kmscon as its fallback and on the other VTs, tetron-wm on tty1 | `vtium`, `kmscon` | `services.tetron-console` (`console = "kmscon"` for kmscon only) |
 | [casttui](https://github.com/tetronos/casttui), cast to a Chromecast | `casttui` | `programs.casttui` |
 | [tetron-ladybird](https://github.com/tetronos/tetron-ladybird), a web browser for the terminal on the Ladybird engine (x86_64 only: the release build, patched for Nix) | `tetron-ladybird` | `programs.tetron-ladybird` (adds the fonts it needs) |
 
