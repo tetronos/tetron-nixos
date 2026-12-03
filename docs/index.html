@@ -132,15 +132,15 @@
   <h1>TetronOS, <em>declared</em> in one file.</h1>
   <p class="lede">tetron-nixos is the NixOS flavor of <a href="https://tetronos.github.io/tetron-os/">TetronOS</a>: the same truecolor console, the same tetron-wm desktop made of text, the same private tetron mesh. The whole system comes from one flake, every change is a generation you can roll back, and every part also installs on the Linux you already have.</p>
   <div class="warnbox"><b style="color:var(--warn)">Early.</b> The live ISO and the installer work, but there is no published release yet. Build the ISO yourself (below) or add single parts to your system today.</div>
-  <div class="pills"><span class="pill">NixOS 26.05</span><span class="pill">VTium console</span><span class="pill">tetron-wm desktop</span><span class="pill">tetron mesh VPN</span><span class="pill">flake</span><span class="pill">x86_64 and aarch64 packages</span></div>
+  <div class="pills"><span class="pill">NixOS stable</span><span class="pill">VTium console</span><span class="pill">tetron-wm desktop</span><span class="pill">tetron mesh VPN</span><span class="pill">flake</span><span class="pill">x86_64 and aarch64 packages</span></div>
   <p style="margin-top:1.4rem"><a class="btn" href="install.html">Install guide</a><a class="btn ghost" href="https://github.com/tetronos/tetron-nixos">tetron-nixos on GitHub</a></p>
 </div></header>
 
 <section id="iso"><div class="wrap">
   <p class="eyebrow">Live ISO</p>
   <h2>Download or build the live ISO.</h2>
-  <p class="lede">A live system for USB or a VM, 789 MB: it boots into the tetron-wm desktop, mounts drives without sudo, and carries the installer, so it can put TetronOS on a disk.</p>
-  <a class="btn" href="https://github.com/tetronos/tetron-nixos/releases/download/v0.15.9/tetronos-nixos-0.15.9-x86_64-linux.iso">Download v0.15.9 (789 MB)</a><a class="btn ghost" href="https://github.com/tetronos/tetron-nixos/releases/tag/v0.15.9">Release notes and SHA256</a>
+  <p class="lede">A live system for USB or a VM, under 1 GB: it boots into the tetron-wm desktop, mounts drives without sudo, and carries the installer, so it can put TetronOS on a disk.</p>
+  <a class="btn" href="https://github.com/tetronos/tetron-nixos/releases">Download the ISO</a><a class="btn ghost" href="https://github.com/tetronos/tetron-nixos/releases">Release notes and SHA256</a>
   <p class="sub">Or build it yourself:</p>
   <pre>nix build github:tetronos/tetron-nixos#iso
 ls result/iso/</pre>
@@ -169,7 +169,7 @@ ls result/iso/</pre>
   <p class="lede">TetronOS comes on two bases. The desktop, the mesh and the apps are the same; the packaging is not.</p>
   <div class="tablewrap"><table class="cmp">
     <tr><th></th><th><a href="https://tetronos.github.io/tetron-os/">Debian</a></th><th>NixOS (this page)</th></tr>
-    <tr><td>Base</td><td>Debian 13 trixie</td><td>NixOS 26.05</td></tr>
+    <tr><td>Base</td><td>Debian 13 trixie</td><td>NixOS stable</td></tr>
     <tr><td>Packages</td><td>signed <code>.deb</code> in an apt repository</td><td>Nix packages and modules from one flake</td></tr>
     <tr><td>Upgrade</td><td><code>apt upgrade</code></td><td><code>nixos-rebuild switch</code>, rollback to any generation</td></tr>
     <tr><td>Configuration</td><td>files under <code>/etc</code>, Ansible</td><td class="us">the whole system in a flake, kept in <code>/etc/tetronos-config</code></td></tr>
@@ -182,9 +182,9 @@ ls result/iso/</pre>
   <p class="eyebrow">Status</p>
   <h2>Where it stands.</h2>
   <ul class="limits">
-    <li><b>Done:</b> the live ISO, published (v0.15.9, VTium console), boots on BIOS and UEFI; installer (<code>tetron-nixos-install</code>, reads one <code>install.json</code>, partitions with disko); the five parts as packages and modules; a signed binary cache.</li>
+    <li><b>Done:</b> the live ISO, published (VTium console), boots on BIOS and UEFI; installer (<code>tetron-nixos-install</code>, reads one <code>install.json</code>, partitions with disko); the five parts as packages and modules; a signed binary cache.</li>
     <li><b>Next:</b> an installer with a terminal UI, disk encryption and swap options, and an offline closure in the ISO.</li>
-    <li><b>Versions:</b> the suite moves in step on 0.15.x, the same as the Debian flavor.</li>
+    <li><b>Versions:</b> the suite moves in step, the same as the Debian flavor.</li>
   </ul>
 </div></section>
 
