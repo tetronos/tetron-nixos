@@ -17,8 +17,10 @@ mkfs.exfat -L STICK "$run/p1" >/dev/null
 dd if="$run/p1" of="$run/usb.raw" bs=1M seek=1 conv=notrunc status=none
 qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 2G -cdrom "$iso" -boot d -display none \
 	-device qemu-xhci -drive "file=$run/usb.raw,format=raw,if=none,id=usb" -device usb-storage,drive=usb,removable=on,serial=USBSTICK \
-	-serial "file:$out/serial-drives.log" -nic "user,hostfwd=tcp::$port-:22" -daemonize -pidfile "$run/pid"
-ssh_() { sshpass -p tetronos ssh -p "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=3 -o PreferredAuthentications=password tetronos@127.0.0.1 "$@"; }
+	-serial "file:$out/serial-drives.log" -monitor "unix:$run/mon,server,nowait" -nic "user,hostfwd=tcp::$port-:22" -daemonize -pidfile "$run/pid"
+. "$(dirname "$0")/live-ssh.sh"
+ssh_() { sshpass -p "$LIVE_PW" ssh -p "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=3 -o PreferredAuthentications=password tetronos@127.0.0.1 "$@"; }
+live_ssh_unlock "$run/mon" "$port" || exit 1
 start=$(date +%s)
 until ssh_ true 2>/dev/null; do
 	[ $(( $(date +%s) - start )) -lt 180 ] || { echo "no ssh within 180 s"; exit 1; }

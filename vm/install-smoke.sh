@@ -20,9 +20,11 @@ run() { # extra qemu args
 		-drive if=pflash,format=raw,file="$out/vars.fd" \
 		-drive file="$out/disk.qcow2",if=none,id=d0 -device virtio-blk-pci,drive=d0,serial=tetron-smoke \
 		-vga std -display none -nic "user,hostfwd=tcp::$port-:22" \
-		-serial "file:$out/serial-$1.log" -daemonize -pidfile "$pid" $2
+		-serial "file:$out/serial-$1.log" -monitor "unix:$out/mon-$1,server,nowait" -daemonize -pidfile "$pid" $2
 }
-ssh_() { sshpass -p tetronos ssh -p "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=3 -o PreferredAuthentications=password tetronos@127.0.0.1 "$@"; }
+. "$(dirname "$0")/live-ssh.sh"
+pw=tetronos # the installed system's (tests/install/smoke.json); the live ISO's comes from live_ssh_unlock
+ssh_() { sshpass -p "$pw" ssh -p "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=3 -o PreferredAuthentications=password tetronos@127.0.0.1 "$@"; }
 wait_ssh() {
 	t=$(date +%s)
 	while [ $(( $(date +%s) - t )) -lt 240 ]; do ssh_ true 2>/dev/null && { echo "$1: ssh after $(( $(date +%s) - t ))s"; return 0; }; sleep 3; done
@@ -31,17 +33,20 @@ wait_ssh() {
 stop() { ssh_ 'sudo systemctl poweroff' 2>/dev/null || true; t=0; while kill -0 "$(cat "$pid")" 2>/dev/null && [ $t -lt 60 ]; do sleep 2; t=$((t+2)); done; kill "$(cat "$pid")" 2>/dev/null || true; }
 
 run live "-cdrom $iso -boot d"
+live_ssh_unlock "$out/mon-live" "$port" || exit 1
+pw=$LIVE_PW
 wait_ssh live
-sshpass -p tetronos scp -P "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR tests/install/smoke.json tetronos@127.0.0.1:smoke.json
+sshpass -p "$pw" scp -P "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR tests/install/smoke.json tetronos@127.0.0.1:smoke.json
 start=$(date +%s)
 if ssh_ 'sudo tetron-nixos-install smoke.json' > "$out/install.log" 2>&1; then echo "install: ok in $(( $(date +%s) - start ))s"; else echo "install: FAILED, see $out/install.log"; tail -30 "$out/install.log"; exit 1; fi
 stop
 
+pw=tetronos
 run installed ""
 wait_ssh installed
 ssh_ 'set -x
 hostname; id
-systemctl is-active tetron vtium@tty1 kmsconvt@tty1 2>&1
+systemctl is-active tetron vtium@tty3 tetron-rescue-getty tetron-console-switch-to-tty3 2>&1; cat /sys/class/tty/tty0/active; systemctl is-active vtium@tty1 kmsconvt@tty1 2>&1
 tetron --version; tetron-wm --version 2>&1 | head -1; tetron-tui --version
 ls ~
 bootctl status 2>/dev/null | grep -E "Product|Current Boot|Default Boot" | head -4

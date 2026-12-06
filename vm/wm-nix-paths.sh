@@ -15,7 +15,9 @@ trap 'kill "$(cat "$run/pid" 2>/dev/null)" 2>/dev/null || true; rm -rf "$run"' E
 qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 2G -cdrom "$iso" -boot d -vga std -display none \
 	-monitor "unix:$run/mon,server,nowait" -nic "user,hostfwd=tcp::$port-:22" -daemonize -pidfile "$run/pid"
 mon() { python3 -c 'import socket,sys,time; s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); time.sleep(0.3); s.recv(4096); s.sendall((sys.argv[2]+"\n").encode()); time.sleep(1); s.close()' "$run/mon" "$1"; }
-on() { sshpass -p tetronos ssh -p "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=3 -o PreferredAuthentications=password tetronos@127.0.0.1 "$@"; }
+. "$(dirname "$0")/live-ssh.sh"
+on() { sshpass -p "$LIVE_PW" ssh -p "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=3 -o PreferredAuthentications=password tetronos@127.0.0.1 "$@"; }
+live_ssh_unlock "$run/mon" "$port" || exit 1
 t=$(date +%s); until on true 2>/dev/null; do [ $(( $(date +%s) - t )) -lt 180 ] || { echo "no ssh"; exit 1; }; sleep 2; done
 sleep 15
 mon "screendump $run/s.ppm"; convert "$run/s.ppm" "$out/screen-desktop.png"

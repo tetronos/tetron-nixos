@@ -1,9 +1,25 @@
 # tetron-nixos
 
-NixOS flavour of [TetronOS](https://github.com/tetronos/tetron-os): VTium console (kmscon as fallback), tetron-wm, tetron mesh. Everything is declarative, built from one flake. Status: early; the live ISO and installer work, not released.
+NixOS flavour of [TetronOS](https://github.com/tetronos/tetron-os): VTium console (kmscon as fallback), tetron-wm, tetron mesh. Everything is declarative, built from one flake. Status: beta; the live ISO and its installer are released (https://github.com/tetronos/tetron-nixos/releases).
+
+The ISO is a minimal system, like the Server edition of the Debian flavor: the console desktop, the tetron mesh, ssh, sound, Wi-Fi firmware and drive mounting, without the Desktop edition's app collections, browser and dictation.
+
+**The tetron-wm Store does not install apps on NixOS yet:** its install recipes use apt (and dnf, pacman, brew), none of them Nix. Add apps to `environment.systemPackages` in the host flake (`/etc/tetronos-config`) and run `nixos-rebuild switch`, or for one user `nix profile install nixpkgs#NAME`.
 
 - Spec (libspec): `spec/`. Spec first, code second.
 - Planning docs live in `DO-NOT-COMMIT/` (not published).
+
+## Default logins
+
+Every TetronOS flavor starts with the same login: user `tetronos`, password `tetronos`. Change it on any machine others can reach.
+
+| Flavor | User | Password | Host name | Note |
+|---|---|---|---|---|
+| TetronOS live ISO (Debian: Server and Desktop) | `tetronos` | `tetronos` | `tetronos` | ssh takes passwords only after the default password is changed |
+| TetronOS installed (Debian) | the user you make in the installer | the one you set | `tetronos-XXXX` (four random hex digits), or the one you set | no default user or password |
+| TetronOS NixOS live ISO | `tetronos` | `tetronos` | `tetronos` | ssh takes passwords only after the default password is changed |
+| TetronOS NixOS installed | `user.name` in install.json | `user.hashedPassword` in install.json | `hostname` in install.json | no default user or password |
+| TetronOS for Raspberry Pi | `tetronos`, unless `tetron-setup.txt` or the setup screen set another | `tetronos`, a new one is required at the first login | `tetronos-XXXX`, from the serial number | ssh is on (the only way in without a screen) |
 
 ## Install parts of the suite
 
@@ -14,7 +30,7 @@ Each part of the tetron suite installs on its own, as `apt install tetron-tui` d
 | [tetron](https://github.com/tetronos/tetron), the mesh daemon and CLI | `tetron` | `services.tetron` |
 | [tetron-tui](https://github.com/tetronos/tetron-tui) | `tetron-tui` | `programs.tetron-tui` |
 | [tetron-wm](https://github.com/tetronos/tetron-wm), the desktop for your terminal | `tetron-wm` | `programs.tetron-wm` (`desktop.enable` adds its fonts and tools) |
-| VTium on tty1 (Kitty and sixel pictures, touchpad tap; x86_64), kmscon as its fallback and on the other VTs, tetron-wm on tty1 | `vtium`, `kmscon` | `services.tetron-console` (`console = "kmscon"` for kmscon only) |
+| The Debian TetronOS console layout: VTium on tty3 (Kitty and sixel pictures, touchpad tap; x86_64) with kmscon as its fallback, shown at boot; a plain login on tty1 for rescue; VTium logins on tty4 and tty5; kmscon on the other VTs; tetron-wm on the console logins | `vtium`, `kmscon` | `services.tetron-console` (`console = "kmscon"` for kmscon only) |
 | [casttui](https://github.com/tetronos/casttui), cast to a Chromecast | `casttui` | `programs.casttui` |
 | [tetron-ladybird](https://github.com/tetronos/tetron-ladybird), a web browser for the terminal on the Ladybird engine (x86_64 only: the release build, patched for Nix) | `tetron-ladybird` | `programs.tetron-ladybird` (adds the fonts it needs) |
 
