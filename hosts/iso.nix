@@ -1,5 +1,25 @@
 # Live ISO: server-like, console only, with the installer. Live user tetronos, autologin.
 { config, lib, pkgs, modulesPath, ... }:
+let
+  # The first run of a boot records the password hashes the accounts boot with; ssh takes
+  # passwords once no account still has one of them.
+  liveSshPassword = pkgs.writeShellScript "tetronos-live-ssh-password" ''
+    set -eu
+    PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.gawk config.systemd.package ]}
+    d=/run/tetronos
+    conf=/etc/ssh/sshd_config.d/30-tetronos-live-password.conf
+    mkdir -p "$d" /etc/ssh/sshd_config.d
+    [ -e "$d/live-default-hashes" ] || awk -F: '$2 !~ /^[!*]/ && length($2) > 1 { print $2 }' /etc/shadow > "$d/live-default-hashes"
+    if awk -F: 'NR == FNR { h[$0]; next } ($2 in h) { f = 1 } END { exit !f }' "$d/live-default-hashes" /etc/shadow; then
+      v=no; echo "an account still has its default password; ssh password login stays off (run passwd to enable it)"
+    else
+      v=yes; echo "no account has its default password; ssh password login is on"
+    fi
+    printf '# Written by tetronos-live-ssh-password\nPasswordAuthentication %s\n' "$v" > "$conf"
+    # --no-block: this unit is ordered before sshd, so a reload job that waits would wait for it.
+    if [ "''${1:-}" = --reload ] && systemctl -q is-active sshd.service; then systemctl --no-block reload sshd.service; fi
+  '';
+in
 {
   imports = [ "${modulesPath}/installer/cd-dvd/iso-image.nix" ];
 
@@ -35,11 +55,26 @@
     MENU COLOR HELP    37;40 #ffdddd00 #00000000 none
   '';
 
-  networking.hostName = "tetron-nixos";
-  # Spike only: sshd with password login from boot, for vm/boot-iso.sh and remote
-  # checks. The base default is off (tetronos-ssh-temp turns it on).
+  # The live system is named for itself, as on the Debian live ISO (tetronos@tetronos).
+  networking.hostName = "tetronos";
+  # sshd runs from boot; it takes passwords only once no account has the password it booted
+  # with (tetronos, public: every TetronOS flavor starts with it), as the Debian live ISO's
+  # live-ssh-password. The main config leaves PasswordAuthentication out, so the drop-in this
+  # writes decides (base.nix includes /etc/ssh/sshd_config.d/*.conf; 30 is read before
+  # tetronos-ssh-temp's 39 Match block).
   tetron-nixos.sshAtBoot = true;
-  services.openssh.settings.PasswordAuthentication = true;
+  services.openssh.settings.PasswordAuthentication = lib.mkForce null;
+  systemd.services.tetronos-live-ssh-password = {
+    description = "TetronOS live: ssh password login only after the default password is changed";
+    before = [ "sshd.service" ];
+    wantedBy = [ "sshd.service" ];
+    serviceConfig = { Type = "oneshot"; ExecStart = "${liveSshPassword} --reload"; };
+  };
+  systemd.paths.tetronos-live-ssh-password = {
+    description = "TetronOS live: re-check ssh password login when passwords change";
+    wantedBy = [ "multi-user.target" ];
+    pathConfig.PathChanged = "/etc/shadow";
+  };
 
   # Spike only: Intel wifi for the ThinkPad P1. The policy (module default) is
   # the full Debian tetronos-firmware-wifi set.

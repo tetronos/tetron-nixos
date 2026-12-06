@@ -13,12 +13,13 @@ trap 'for p in $pids; do kill "$p" 2>/dev/null || true; done' EXIT
 boot() { # name port
 	qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 2G -cdrom "$iso" -boot d \
 		-vga std -display none -nic "user,hostfwd=tcp::$2-:22" \
-		-serial "file:$out/serial-$1.log" -daemonize -pidfile "$out/$1.pid"
+		-serial "file:$out/serial-$1.log" -monitor "unix:$out/$1.mon,server,nowait" -daemonize -pidfile "$out/$1.pid"
 	pids="$pids $(cat "$out/$1.pid")"
 }
+. "$(dirname "$0")/live-ssh.sh"
 on() { # port command
 	p=$1; shift
-	sshpass -p tetronos ssh -p "$p" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=3 -o PreferredAuthentications=password tetronos@127.0.0.1 "$@"
+	sshpass -p "$LIVE_PW" ssh -p "$p" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=3 -o PreferredAuthentications=password tetronos@127.0.0.1 "$@"
 }
 until_ok() { # seconds port command
 	t=$(date +%s); s=$1; shift
@@ -26,6 +27,8 @@ until_ok() { # seconds port command
 	return 1
 }
 boot a 2226; boot b 2227
+live_ssh_unlock "$out/a.mon" 2226 || exit 1
+live_ssh_unlock "$out/b.mon" 2227 || exit 1
 daemon_up() { on "$1" 'tetron status --json' 2>/dev/null | jq -e .daemon_version >/dev/null 2>&1; }
 for p in 2226 2227; do
 	t=$(date +%s); until daemon_up $p; do [ $(( $(date +%s) - t )) -lt 240 ] || { echo "no daemon on port $p"; exit 1; }; sleep 3; done

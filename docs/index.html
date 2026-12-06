@@ -150,14 +150,14 @@ ls result/iso/</pre>
 <section id="logins"><div class="wrap">
   <p class="eyebrow">Default logins</p>
   <h2>Default logins, every flavor.</h2>
-  <p class="lede">The user, password and host name each TetronOS flavor starts with. Change a default password on any machine others can reach.</p>
+  <p class="lede">Every TetronOS flavor starts with the same login: user <code>tetronos</code>, password <code>tetronos</code>. Change it on any machine others can reach.</p>
   <div class="tablewrap"><table class="cmp">
     <tr><th>Flavor</th><th>User</th><th>Password</th><th>Host name</th><th>Note</th></tr>
-    <tr><td>TetronOS live ISO (Debian: Server and Desktop)</td><td><code>tetronos</code></td><td><code>live</code></td><td><code>tetronos</code></td><td>ssh takes passwords only after the live password is changed</td></tr>
+    <tr><td>TetronOS live ISO (Debian: Server and Desktop)</td><td><code>tetronos</code></td><td><code>tetronos</code></td><td><code>tetronos</code></td><td>ssh takes passwords only after the default password is changed</td></tr>
     <tr><td>TetronOS installed (Debian)</td><td>the user you make in the installer</td><td>the one you set</td><td><code>tetronos-XXXX</code> (four random hex digits), or the one you set</td><td>no default user or password</td></tr>
-    <tr><td>TetronOS NixOS live ISO</td><td><code>tetronos</code></td><td><code>tetronos</code></td><td><code>tetron-nixos</code></td><td>ssh with the password is on</td></tr>
+    <tr><td>TetronOS NixOS live ISO</td><td><code>tetronos</code></td><td><code>tetronos</code></td><td><code>tetronos</code></td><td>ssh takes passwords only after the default password is changed</td></tr>
     <tr><td>TetronOS NixOS installed</td><td><code>user.name</code> in install.json</td><td><code>user.hashedPassword</code> in install.json</td><td><code>hostname</code> in install.json</td><td>no default user or password</td></tr>
-    <tr><td>TetronOS for Raspberry Pi</td><td><code>tetronos</code>, unless <code>tetron-setup.txt</code> or the setup screen set another</td><td><code>tetronos</code>, a new one is required at the first login</td><td><code>tetron-XXXX</code>, from the serial number</td><td>ssh is on</td></tr>
+    <tr><td>TetronOS for Raspberry Pi</td><td><code>tetronos</code>, unless <code>tetron-setup.txt</code> or the setup screen set another</td><td><code>tetronos</code>, a new one is required at the first login</td><td><code>tetronos-XXXX</code>, from the serial number</td><td>ssh is on (the only way in without a screen)</td></tr>
   </table></div>
 </div></section>
 
