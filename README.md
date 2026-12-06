@@ -5,6 +5,18 @@ NixOS flavour of [TetronOS](https://github.com/tetronos/tetron-os): VTium consol
 - Spec (libspec): `spec/`. Spec first, code second.
 - Planning docs live in `DO-NOT-COMMIT/` (not published).
 
+## Default logins
+
+The user, password and host name each TetronOS flavor starts with. Change a default password on any machine others can reach.
+
+| Flavor | User | Password | Host name | Note |
+|---|---|---|---|---|
+| TetronOS live ISO (Debian: Server and Desktop) | `tetronos` | `live` | `tetronos` | ssh takes passwords only after the live password is changed |
+| TetronOS installed (Debian) | the user you make in the installer | the one you set | `tetronos-XXXX` (four random hex digits), or the one you set | no default user or password |
+| TetronOS NixOS live ISO | `tetronos` | `tetronos` | `tetron-nixos` | ssh with the password is on |
+| TetronOS NixOS installed | `user.name` in install.json | `user.hashedPassword` in install.json | `hostname` in install.json | no default user or password |
+| TetronOS for Raspberry Pi | `tetronos`, unless `tetron-setup.txt` or the setup screen set another | `tetronos`, a new one is required at the first login | `tetron-XXXX`, from the serial number | ssh is on |
+
 ## Install parts of the suite
 
 Each part of the tetron suite installs on its own, as `apt install tetron-tui` does on Debian. Packages build on stock nixpkgs (x86_64-linux and aarch64-linux): every dependency comes from cache.nixos.org, only the suite's own code compiles. macOS users: use the release binaries of each project.
