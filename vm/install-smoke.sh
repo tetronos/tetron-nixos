@@ -41,7 +41,7 @@ run installed ""
 wait_ssh installed
 ssh_ 'set -x
 hostname; id
-systemctl is-active tetron vtium@tty1 kmsconvt@tty1 2>&1
+systemctl is-active tetron vtium@tty3 tetron-rescue-getty tetron-console-switch-to-tty3 2>&1; cat /sys/class/tty/tty0/active; systemctl is-active vtium@tty1 kmsconvt@tty1 2>&1
 tetron --version; tetron-wm --version 2>&1 | head -1; tetron-tui --version
 ls ~
 bootctl status 2>/dev/null | grep -E "Product|Current Boot|Default Boot" | head -4

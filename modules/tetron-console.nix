@@ -1,8 +1,11 @@
-# services.tetron-console: VTium on tty1 (as on the Debian TetronOS: Kitty and
-# sixel pictures, touchpad tap) with kmscon as its fallback and on the other
-# VTs, or kmscon everywhere (console = "kmscon"). tetron-wm is started by
-# tetron-session on the primary console login (never over ssh, never nested),
-# login shell fallback. Standalone; for a machine without a display manager.
+# services.tetron-console: the Debian TetronOS console layout (tetron-os spec
+# TetronosConsoleLayout). F3 (tty3) is the tetron console: VTium (Kitty and sixel
+# pictures, touchpad tap) with kmscon as its fallback, or kmscon (console =
+# "kmscon"); autologin, when set, happens only there. F1 (tty1) is a plain
+# agetty login for rescue. F4 and F5 are VTium login prompts logind starts on
+# demand; the other VTs get kmscon. The screen shows tty3 at boot unless a
+# display manager is enabled. tetron-wm is started by tetron-session on a vtium
+# or kmscon login (never over ssh, never nested), login shell fallback.
 # Turns on programs.tetron-wm.
 flake:
 { config, lib, pkgs, ... }:
@@ -10,10 +13,22 @@ let
   cfg = config.services.tetron-console;
   vtium = cfg.vtiumPackage;
   autologin = config.services.getty.autologinUser;
-  # The login vtium runs on its pts: agetty as on Debian, so /etc/issue shows and autologin
-  # works the same way on both consoles.
-  vtiumLogin = lib.concatStringsSep " " ([ "${pkgs.util-linux}/bin/agetty" "--login-program" "${pkgs.shadow}/bin/login" "--noclear" ]
-    ++ lib.optionals (autologin != null) [ "--autologin" autologin ] ++ [ "-" "xterm-vtium" ]);
+  # The login vtium runs on its pts: agetty as on Debian, so /etc/issue shows. vtium.conf
+  # has no autologin (it is read on every VT); tty3 gets it from its ExecStart (--login),
+  # the line tetron-wm console autologin writes into a drop-in on Debian.
+  agettyLogin = autologinUser: [ "${pkgs.util-linux}/bin/agetty" "--login-program" "${pkgs.shadow}/bin/login" "--noclear" ]
+    ++ lib.optionals (autologinUser != null) [ "--autologin" autologinUser ] ++ [ "-" "xterm-vtium" ];
+  vtiumLogin = lib.concatStringsSep " " (agettyLogin null);
+  vtiumTty3 = lib.concatStringsSep " " ([ "${vtium}/bin/vtium" "--vt=%I" "--no-switchvt" "--login" "--" ] ++ agettyLogin autologin);
+  dm = config.services.displayManager.enable || config.services.xserver.enable;
+  # The tetron console's unit on tty3.
+  tty3Unit = if cfg.console == "vtium" then "vtium@tty3.service" else "kmsconvt@tty3.service";
+  # F4 and F5: autovt@ttyN links to vtium@.service, so logind's on-demand autovt@ttyN
+  # (kmsconvt@ on the other VTs) is vtium there, as the Debian per-instance links.
+  autovtVtium = pkgs.runCommand "tetron-console-autovt-vtium" { } ''
+    mkdir -p $out/lib/systemd/system
+    for t in tty4 tty5; do ln -s ${vtium}/lib/systemd/system/vtium@.service "$out/lib/systemd/system/autovt@$t.service"; done
+  '';
   dejavu = "${pkgs.dejavu_fonts}/share/fonts/truetype";
   # vtium renders only the fonts /etc/vtium/batch.conf lists: its fresh-install list (its
   # own fonts, palettes, pointers) plus DejaVu Sans Mono, which vtium.conf names.
@@ -44,11 +59,11 @@ let
   '';
 in {
   options.services.tetron-console = {
-    enable = lib.mkEnableOption "the TetronOS console: VTium on tty1 (kmscon as fallback and on the other VTs) and tetron-wm on tty1";
+    enable = lib.mkEnableOption "the TetronOS console: VTium on tty3 (kmscon as fallback), a plain login on tty1, VTium logins on tty4 and tty5, and tetron-wm on the console logins";
     console = lib.mkOption {
       type = lib.types.enum [ "vtium" "kmscon" ];
       default = "vtium";
-      description = "The console on tty1: vtium (kmscon takes over when it fails), or kmscon.";
+      description = "The tetron console on tty3: vtium (kmscon takes over when it fails), or kmscon.";
     };
     vtiumPackage = lib.mkOption {
       type = lib.types.package;
@@ -86,14 +101,53 @@ in {
   };
   console.packages = [ pkgs.terminus_font ];
 
-  # VTium on tty1. NixOS pulls autovt@tty1 into getty.target, and kmscon's module makes
-  # autovt@ an alias of kmsconvt@; with vtium, getty.target wants vtium@tty1 instead, so
-  # kmscon runs on tty1 only as vtium's fallback (vtium@ conflicts with kmsconvt@ on the same
-  # VT). The other VTs keep kmscon through autovt@, which logind starts on a VT switch.
-  systemd.targets.getty.wants = lib.mkIf (cfg.console == "vtium") (lib.mkForce [ "vtium@tty1.service" ]);
-  systemd.packages = lib.mkIf (cfg.console == "vtium") [ vtium ];
-  systemd.services."vtium@tty1" = lib.mkIf (cfg.console == "vtium") {
+  # getty.target wants the tetron console on tty3 and the rescue login on tty1 (not with a
+  # display manager, which owns tty1), instead of NixOS's autovt@tty1 / kmscon's
+  # kmsconvt@tty1. logind does not start autovt@tty3 on a switch while vtium holds tty3.
+  systemd.targets.getty.wants = lib.mkForce ([ tty3Unit ] ++ lib.optional (!dm) "tetron-rescue-getty.service");
+  systemd.packages = lib.mkIf (cfg.console == "vtium") [ vtium autovtVtium ];
+  systemd.services."vtium@tty3" = lib.mkIf (cfg.console == "vtium") {
     overrideStrategy = "asDropin";
+    restartIfChanged = false;
+    serviceConfig.ExecStart = lib.mkIf (autologin != null) [ "" vtiumTty3 ];
+  };
+  # The rescue login on tty1: agetty with getty@.service's settings (nixpkgs' kmscon module
+  # suppresses getty@). No autologin. vtium and kmscon are not involved, so it works when
+  # they do not.
+  systemd.services.tetron-rescue-getty = lib.mkIf (!dm) {
+    description = "Rescue login on tty1";
+    after = [ "systemd-user-sessions.service" "plymouth-quit-wait.service" "getty-pre.target" ];
+    before = [ "getty.target" ];
+    conflicts = [ "rescue.service" ];
+    unitConfig = { IgnoreOnIsolate = true; ConditionPathExists = "/dev/tty0"; };
+    serviceConfig = {
+      ExecStart = "${pkgs.util-linux}/bin/agetty --login-program ${config.services.getty.loginProgram} --noclear tty1 linux";
+      Type = "idle";
+      Restart = "always";
+      RestartSec = 0;
+      UtmpIdentifier = "tty1";
+      TTYPath = "/dev/tty1";
+      TTYReset = true;
+      TTYVHangup = true;
+      TTYVTDisallocate = true;
+      IgnoreSIGPIPE = false;
+      SendSIGHUP = true;
+      KillMode = "process";
+    };
+    restartIfChanged = false;
+  };
+  # Show tty3 at boot when no display manager is enabled (Debian's
+  # tetron-console-switch-to-tty3.service): consoles run with --no-switchvt, so this alone
+  # decides what the screen shows.
+  systemd.services.tetron-console-switch-to-tty3 = lib.mkIf (!dm) {
+    description = "Show the tetron console (tty3) at boot";
+    after = [ tty3Unit "systemd-logind.service" ];
+    wants = [ "systemd-logind.service" ];
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${config.systemd.package}/bin/busctl call org.freedesktop.login1 /org/freedesktop/login1/seat/seat0 org.freedesktop.login1.Seat SwitchTo u 3";
+    };
     restartIfChanged = false;
   };
   systemd.services."vtium-getty@" = lib.mkIf (cfg.console == "vtium") {
@@ -128,11 +182,11 @@ in {
   environment.systemPackages = [ tetron-session pkgs.terminus_font ] ++ lib.optional (cfg.console == "vtium") vtium;
   environment.pathsToLink = [ "/share/consolefonts" ];
 
-  # Start the desktop on a vtium or kmscon (or tty1) login only.
+  # Start the desktop on a vtium or kmscon login only (tty3, F4, F5, the kmscon VTs); the
+  # tty1 rescue login stays a shell.
   environment.loginShellInit = ''
     if [ -z "$TETRON_WM_ACTIVE" ] && [ -z "$SSH_CONNECTION" ]; then
       _tw=0
-      [ "$(tty)" = /dev/tty1 ] && _tw=1
       _p=$PPID
       while [ "$_tw" = 0 ] && [ "''${_p:-0}" -gt 1 ]; do
         case "$(cat /proc/$_p/comm 2>/dev/null)" in vtium*|kmscon) _tw=1 ;; esac

@@ -170,7 +170,7 @@ tetron --help</pre>
   <ul class="limits">
     <li><b><code>services.tetron</code></b> runs the mesh daemon; <code>operator</code> is the user who manages it without sudo.</li>
     <li><b><code>programs.tetron-wm</code></b> installs the desktop; <code>desktop.enable</code> adds its fonts and tools.</li>
-    <li><b><code>services.tetron-console</code></b> replaces the login on the virtual consoles: VTium on tty1 (kmscon takes over if it fails, and runs on the other VTs; <code>console = "kmscon"</code> for kmscon only), with tetron-wm on tty1. Use it on a machine without a display manager.</li>
+    <li><b><code>services.tetron-console</code></b> sets up the console layout of TetronOS: the tetron console on tty3 (VTium, kmscon takes over if it fails; <code>console = "kmscon"</code> for kmscon only), shown at boot, with tetron-wm on its login and the autologin when <code>services.getty.autologinUser</code> is set; a plain login on tty1 for rescue; VTium logins on tty4 and tty5; kmscon on the other VTs. With a display manager, tty1 is left to it and the screen is not switched.</li>
     <li><b><code>programs.casttui</code></b> installs casttui; <code>openFirewall</code> opens the ports Chromecast needs (45000 to 47000).</li>
     <li><b><code>tetron-nixos.nixosModules.default</code></b> is the whole TetronOS system: all parts plus the no-GUI console base, sound, wifi firmware and branding. It is what the live ISO and the installer set up.</li>
   </ul>
@@ -198,7 +198,7 @@ sudo dd if=result/iso/tetronos-nixos-*.iso \
     <div><h3>Or try it in a VM</h3><pre>qemu-system-x86_64 -enable-kvm -m 4G -smp 2 \
   -cdrom result/iso/tetronos-nixos-*.iso</pre></div>
   </div>
-  <p class="sub">Everything on the USB stick is erased. Ventoy works too. BIOS and UEFI. Log in as <code>tetronos</code>, password <code>tetronos</code>; tetron-wm starts on tty1.</p>
+  <p class="sub">Everything on the USB stick is erased. Ventoy works too. BIOS and UEFI. Log in as <code>tetronos</code>, password <code>tetronos</code>; tetron-wm starts on the tetron console (tty3, Ctrl+Alt+F3).</p>
 </div></section>
 
 <section id="disk"><div class="wrap">

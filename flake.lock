@@ -122,33 +122,33 @@
     "tetron-os-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795047736,
-        "narHash": "sha256-+7MUVwlYYVrt4yAv5250I1oFB3Ui9k4NPkg9usiXc4c=",
+        "lastModified": 1796541035,
+        "narHash": "sha256-XE2PKApz8NsgpBnMJVku0eqYfBROW4RoWWd3Ki+OD2k=",
         "owner": "tetronos",
         "repo": "tetron-os",
-        "rev": "cc235c0ec16f76daa32a8b3308f8117159515a9d",
+        "rev": "59354005708bd24621babb44fe69fa5af243f868",
         "type": "github"
       },
       "original": {
         "owner": "tetronos",
         "repo": "tetron-os",
-        "rev": "cc235c0ec16f76daa32a8b3308f8117159515a9d",
+        "rev": "59354005708bd24621babb44fe69fa5af243f868",
         "type": "github"
       }
     },
     "tetron-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795857551,
-        "narHash": "sha256-qFEW/H+P48Pd468TcU0+pP4jzkKpypMSH0TgQBgzqTE=",
+        "lastModified": 1796418838,
+        "narHash": "sha256-h+HjVumFdojHAVmAFWcEUuUncjDxbdWQUx8BvTyBfbE=",
         "owner": "tetronos",
         "repo": "tetron",
-        "rev": "3b779fb9eaa199ddbdaa507fdb27371531b7e466",
+        "rev": "86a4a7ad5c1999f2aa498aef9d6ea019041b1d3d",
         "type": "github"
       },
       "original": {
         "owner": "tetronos",
-        "ref": "v0.15.9",
+        "ref": "v0.15.12",
         "repo": "tetron",
         "type": "github"
       }
@@ -173,16 +173,16 @@
     "tetron-wm-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796113373,
-        "narHash": "sha256-UhZNxvahLMpgu6tiWSu89A8cP5c3PfMfuf3uIA0nK/Q=",
+        "lastModified": 1796540417,
+        "narHash": "sha256-un/6wlXZzf0LpR2PzJ6NUSq/mVgphK7HN2bdX53Ppw4=",
         "owner": "tetronos",
         "repo": "tetron-wm",
-        "rev": "6a160bad6763e3c2fc293e97817c8904bbc80c99",
+        "rev": "642d09a6bc4ed35b78eab681af477036af66eaf8",
         "type": "github"
       },
       "original": {
         "owner": "tetronos",
-        "ref": "v0.15.34",
+        "ref": "v0.15.39",
         "repo": "tetron-wm",
         "type": "github"
       }
