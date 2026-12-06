@@ -140,7 +140,7 @@
   <p class="eyebrow">Live ISO</p>
   <h2>Download or build the live ISO.</h2>
   <p class="lede">A live system for USB or a VM, 789 MB: it boots into the tetron-wm desktop, mounts drives without sudo, and carries the installer, so it can put TetronOS on a disk.</p>
-  <a class="btn" href="https://github.com/tetronos/tetron-nixos/releases/download/v0.15.9/tetronos-nixos-0.15.9-x86_64-linux.iso">Download v0.15.9 (789 MB)</a><a class="btn ghost" href="https://github.com/tetronos/tetron-nixos/releases/tag/v0.15.9">Release notes and SHA256</a>
+  <a class="btn" href="https://github.com/tetronos/tetron-nixos/releases/download/v0.15.10/tetronos-nixos-0.15.10-x86_64-linux.iso">Download v0.15.10 (789 MB)</a><a class="btn ghost" href="https://github.com/tetronos/tetron-nixos/releases/tag/v0.15.10">Release notes and SHA256</a>
   <p class="sub">Or build it yourself:</p>
   <pre>nix build github:tetronos/tetron-nixos#iso
 ls result/iso/</pre>
@@ -187,8 +187,9 @@ ls result/iso/</pre>
     <tr><td>Packages</td><td>signed <code>.deb</code> in an apt repository</td><td>Nix packages and modules from one flake</td></tr>
     <tr><td>Upgrade</td><td><code>apt upgrade</code></td><td><code>nixos-rebuild switch</code>, rollback to any generation</td></tr>
     <tr><td>Configuration</td><td>files under <code>/etc</code>, Ansible</td><td class="us">the whole system in a flake, kept in <code>/etc/tetronos-config</code></td></tr>
-    <tr><td>Editions</td><td>Server and Desktop</td><td>one edition so far</td></tr>
-    <tr><td>Status</td><td>Desktop beta ISO, installer to disk planned</td><td>live ISO and installer work, no release yet</td></tr>
+    <tr><td>Editions</td><td>Server and Desktop</td><td>one minimal edition, like Server</td></tr>
+    <tr><td>Store installs</td><td>apt</td><td>not yet: add apps to the flake or <code>nix profile install</code></td></tr>
+    <tr><td>Status</td><td>Server and Desktop beta ISOs with installer</td><td>beta live ISO with installer</td></tr>
   </table></div>
 </div></section>
 
@@ -196,7 +197,8 @@ ls result/iso/</pre>
   <p class="eyebrow">Status</p>
   <h2>Where it stands.</h2>
   <ul class="limits">
-    <li><b>Done:</b> the live ISO, published (v0.15.9, VTium console), boots on BIOS and UEFI; installer (<code>tetron-nixos-install</code>, reads one <code>install.json</code>, partitions with disko); the five parts as packages and modules; a signed binary cache.</li>
+    <li><b>Done:</b> the live ISO, published (v0.15.10, console on tty3, a minimal system like the Debian Server edition), boots on BIOS and UEFI; installer (<code>tetron-nixos-install</code>, reads one <code>install.json</code>, partitions with disko); the five parts as packages and modules; a signed binary cache.</li>
+    <li><b>Store:</b> the tetron-wm Store installs with apt and does not work on NixOS yet. Add apps to <code>environment.systemPackages</code> in <code>/etc/tetronos-config</code> and run <code>nixos-rebuild switch</code>, or for one user <code>nix profile install nixpkgs#NAME</code>. Nix recipes for the Store are planned.</li>
     <li><b>Next:</b> an installer with a terminal UI, disk encryption and swap options, and an offline closure in the ISO.</li>
     <li><b>Versions:</b> the suite moves in step on 0.15.x, the same as the Debian flavor.</li>
   </ul>

@@ -1,6 +1,10 @@
 # tetron-nixos
 
-NixOS flavour of [TetronOS](https://github.com/tetronos/tetron-os): VTium console (kmscon as fallback), tetron-wm, tetron mesh. Everything is declarative, built from one flake. Status: early; the live ISO and installer work, not released.
+NixOS flavour of [TetronOS](https://github.com/tetronos/tetron-os): VTium console (kmscon as fallback), tetron-wm, tetron mesh. Everything is declarative, built from one flake. Status: beta; the live ISO and its installer are released (https://github.com/tetronos/tetron-nixos/releases).
+
+The ISO is a minimal system, like the Server edition of the Debian flavor: the console desktop, the tetron mesh, ssh, sound, Wi-Fi firmware and drive mounting, without the Desktop edition's app collections, browser and dictation.
+
+**The tetron-wm Store does not install apps on NixOS yet:** its install recipes use apt (and dnf, pacman, brew), none of them Nix. Add apps to `environment.systemPackages` in the host flake (`/etc/tetronos-config`) and run `nixos-rebuild switch`, or for one user `nix profile install nixpkgs#NAME`.
 
 - Spec (libspec): `spec/`. Spec first, code second.
 - Planning docs live in `DO-NOT-COMMIT/` (not published).
