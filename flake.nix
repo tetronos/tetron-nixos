@@ -77,6 +77,12 @@
             own = self.lastModified or 0;
           in if own > 0 then "built ${day self.lastModifiedDate}" else "nixpkgs ${day nixpkgs.lastModifiedDate}";
         } // args);
+        tetron-nixos-upgrade = final.writeShellApplication {
+          name = "tetron-nixos-upgrade";
+          runtimeInputs = with final; [ jq git util-linux coreutils gawk gnugrep gnused ];
+          # The script uses the system's nixos-rebuild and nix (PATH, last).
+          text = builtins.readFile ./pkgs/tetron-nixos-upgrade.sh;
+        };
         tetron-nixos-install = final.writeShellApplication {
           name = "tetron-nixos-install";
           # disko from nixpkgs (same 1.13.0 as the input): it shares this
@@ -111,7 +117,7 @@
         casttui = import ./modules/casttui.nix self;
         tetron-ladybird = import ./modules/tetron-ladybird.nix self;
       };
-      sharedModules = lib.attrValues componentModules ++ [ desktopModule ./modules/edition.nix ./modules/no-gui.nix ./modules/firmware-wifi.nix ./modules/base.nix ./modules/sound.nix ./modules/branding.nix ./modules/storage.nix ];
+      sharedModules = lib.attrValues componentModules ++ [ desktopModule ./modules/upgrade.nix ./modules/edition.nix ./modules/no-gui.nix ./modules/firmware-wifi.nix ./modules/base.nix ./modules/sound.nix ./modules/branding.nix ./modules/storage.nix ];
       # What an installed machine's host flake gets as its tetron-nixos copy.
       source = lib.fileset.toSource {
         root = ./.;

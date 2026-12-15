@@ -4,6 +4,7 @@ install:
 { config, lib, ... }:
 let
   user = install.user;
+  desktop = install.desktop or [ ];
   sshAtBoot = install.ssh_at_boot or false;
 in {
   disko.devices.disk.main = {
@@ -42,6 +43,10 @@ in {
     extraGroups = [ "wheel" "tetron" "video" "input" "networkmanager" "audio" ];
     hashedPassword = user.hashedPassword;
   };
+
+  # Desktop collections from install.json ("desktop": ["essentials", ...]); the
+  # tetron-nixos-upgrade command and the Add apps dialog edit this list.
+  tetron-nixos.desktop = lib.genAttrs desktop (_: { enable = true; });
 
   services.tetron.operator = user.name;
   tetron-nixos.sshAtBoot = sshAtBoot;
