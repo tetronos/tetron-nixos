@@ -1,0 +1,200 @@
+{
+  "clin": {
+    "repo": "reekta92/clin-rs",
+    "tag": "v0.14.3",
+    "version": "0.14.3",
+    "asset": "clin-rs-x86_64-unknown-linux-gnu.tar.gz",
+    "sha256": "f3920be2792f778801382e38fd1762959cf61d9943aec1202079ae11f87ad934",
+    "bin": "clin",
+    "raw": false,
+    "description": "A TUI note management app inspired by Obsidian.",
+    "homepage": "https://github.com/reekta92/clin-rs"
+  },
+  "dfdu": {
+    "repo": "jordond/dfdu",
+    "tag": "v0.6.3",
+    "version": "0.6.3",
+    "asset": "dfdu-x86_64-unknown-linux-musl.tar.xz",
+    "sha256": "5b9b083d3bb110e6ad522e32c275803f8ce077f948eb828a7c67481893e2756d",
+    "bin": "dfdu",
+    "raw": false,
+    "description": "A fast disk usage browser for the terminal: browse, sort and delete, with a treemap and cleanup recommendations.",
+    "homepage": "https://github.com/jordond/dfdu"
+  },
+  "dupster": {
+    "repo": "karimz1/dupster",
+    "tag": "v1.2.2",
+    "version": "1.2.2",
+    "asset": "dupster-linux-amd64",
+    "sha256": "e772353e46c7e91c3dbb7f1448a19031c876943e158c4843f60e9a966816eb86",
+    "bin": "dupster",
+    "raw": true,
+    "description": "The lazy way to find duplicates in your Terminal. Easily find duplicates, preview them and delete them.",
+    "homepage": "https://github.com/karimz1/dupster"
+  },
+  "fin": {
+    "repo": "tsirysndr/fin",
+    "tag": "v0.6.0",
+    "version": "0.6.0",
+    "asset": "fin-v0.6.0-linux-amd64.tar.gz",
+    "sha256": "ec82918c04fedf7d0de116ea27fbf9a1ebbeb50184cb5ea39b4e3038bab61898",
+    "bin": "fin",
+    "raw": false,
+    "description": "A neon-electric TUI Jellyfin & Subsonic client - powered by Rockbox, mpv, Chromecast & UPnP MediaRenderer",
+    "homepage": "https://github.com/tsirysndr/fin"
+  },
+  "gitoui": {
+    "repo": "NayJi7/gitoui",
+    "tag": "v0.5.6",
+    "version": "0.5.6",
+    "asset": "gitoui-0.5.6-x86_64-unknown-linux-musl.tar.gz",
+    "sha256": "be87d68da75466d395968e95be808dc291c4597456adf99cd15f3527e505707c",
+    "bin": "gitoui",
+    "raw": false,
+    "description": "A terminal UI (TUI) for git with a rich commit graph, written in Rust",
+    "homepage": "https://github.com/NayJi7/gitoui"
+  },
+  "herdr": {
+    "repo": "ogulcancelik/herdr",
+    "tag": "v0.9.5",
+    "version": "0.9.5",
+    "asset": "herdr-linux-x86_64",
+    "sha256": "14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d",
+    "bin": "herdr",
+    "raw": true,
+    "description": "An agent multiplexer for your terminal: run every coding agent in one place with persistent sessions and at-a-glance blocked/working/done state, like tmux rebuilt for agents.",
+    "homepage": "https://herdr.dev"
+  },
+  "inbox": {
+    "repo": "mattrobenolt/inbox",
+    "tag": "v0.0.6",
+    "version": "0.0.6",
+    "asset": "inbox_0.0.6_linux_amd64.tar.gz",
+    "sha256": "6fa3c63293eab65bdbb92328256fd43d7f443f2b9f0995533256c51580778d8b",
+    "bin": "inbox",
+    "raw": false,
+    "description": "A fast, beautiful, and distraction-free Gmail client for your terminal.",
+    "homepage": "https://github.com/mattrobenolt/inbox"
+  },
+  "jolt": {
+    "repo": "jordond/jolt",
+    "tag": "1.2.0",
+    "version": "1.2.0",
+    "asset": "jolt-1.2.0-linux-amd64.tar.gz",
+    "sha256": "941a1b79b078f4d522622ae1329fb86723be7d7a84d1786ea5b917744dd0b1a4",
+    "bin": "jolt",
+    "raw": false,
+    "description": "A beautiful TUI battery and energy monitor for your terminal.",
+    "homepage": "https://github.com/jordond/jolt"
+  },
+  "lazyfwd": {
+    "repo": "glattziehen/lazyfwd",
+    "tag": "v0.1.3",
+    "version": "0.1.3",
+    "asset": "lazyfwd_0.1.3_linux_amd64.tar.gz",
+    "sha256": "0eb7abe479851197426e1589d9c552c1279a80c6d3911335fd9818694c6bf04a",
+    "bin": "lazyfwd",
+    "raw": false,
+    "description": "Manage SSH port forwards in a TUI",
+    "homepage": "https://github.com/glattziehen/lazyfwd"
+  },
+  "lazyrsync": {
+    "repo": "westpoint-io/lazyrsync",
+    "tag": "v0.4.0",
+    "version": "0.4.0",
+    "asset": "lazyrsync-x86_64-unknown-linux-musl.tar.gz",
+    "sha256": "1bf8fde91e6ae5234d1ac8adaf7eab45651af2e613ca7c0e2c84b53bfd7a9e7b",
+    "bin": "lazyrsync",
+    "raw": false,
+    "description": "A friendly TUI for rsync.",
+    "homepage": "https://github.com/westpoint-io/lazyrsync"
+  },
+  "merman": {
+    "repo": "Latias94/merman",
+    "tag": "v0.12.4",
+    "version": "0.12.4",
+    "asset": "merman-cli-x86_64-unknown-linux-gnu.tar.xz",
+    "sha256": "91850ad63259a23e08fe797c615e96c9c1df63fa6ef978df875b70a01eb64d10",
+    "bin": "merman-cli",
+    "raw": false,
+    "description": "Mermaid.js, but headless, in Rust.",
+    "homepage": "https://github.com/Latias94/merman"
+  },
+  "sauva": {
+    "repo": "lusingander/sauva",
+    "tag": "v0.9.0",
+    "version": "0.9.0",
+    "asset": "sauva-0.9.0-x86_64-unknown-linux-musl.tar.gz",
+    "sha256": "8d75f499fdcf8c7f7e6f48b68285b59000a8154ec1c2ae4ea31172c7dbd22466",
+    "bin": "sauva",
+    "raw": false,
+    "description": "Terminal Unicode Explorer",
+    "homepage": "https://github.com/lusingander/sauva"
+  },
+  "sheets": {
+    "repo": "maaslalani/sheets",
+    "tag": "v0.3.0",
+    "version": "0.3.0",
+    "asset": "sheets_Linux_x86_64.tar.gz",
+    "sha256": "24369b958de79989832da49cc25bf00fafb0f5bf0119761ea3dbbbfa2a75edaf",
+    "bin": "sheets",
+    "raw": false,
+    "description": "Terminal-based spreadsheet tool backed by CSV files.",
+    "homepage": "https://github.com/maaslalani/sheets"
+  },
+  "tincan-cli": {
+    "repo": "bilalyazicioglu/tincan-cli",
+    "tag": "v0.4.2",
+    "version": "0.4.2",
+    "asset": "tincan-x86_64-unknown-linux-gnu.tar.gz",
+    "sha256": "8c7777b62f8ea72b387aaf16f27689ee1dbff51b94bb3d5a4de15b50935aea2b",
+    "bin": "tincan",
+    "raw": false,
+    "description": "Serverless peer-to-peer voice and text chat for your terminal. No accounts or central server. Peers connect directly over encrypted QUIC.",
+    "homepage": "https://github.com/bilalyazicioglu/tincan-cli"
+  },
+  "torrenttui": {
+    "repo": "thijsvos/torrentTUI",
+    "tag": "v0.20.3",
+    "version": "0.20.3",
+    "asset": "torrenttui-linux-x86_64",
+    "sha256": "0201c639e134262d827862a1d7d1711de2c63695f898d6a2cba2803f5857c87f",
+    "bin": "torrenttui",
+    "raw": true,
+    "description": "A BitTorrent client: magnet links and .torrent files, built-in torrent search, command palette (:), background sessions.",
+    "homepage": "https://github.com/thijsvos/torrentTUI"
+  },
+  "ttt-editor": {
+    "repo": "eugenioenko/ttt",
+    "tag": "v2.0.0",
+    "version": "2.0.0",
+    "asset": "ttt-linux-amd64",
+    "sha256": "723c77b93c10781f4df4e0d562fba112acee17d7e0ad7c990e48f913de06085e",
+    "bin": "ttt-editor",
+    "raw": true,
+    "description": "A terminal IDE with LSP, Git and plugins.",
+    "homepage": "https://github.com/eugenioenko/ttt"
+  },
+  "vm-curator": {
+    "repo": "mroboff/vm-curator",
+    "tag": "v1.5.0",
+    "version": "1.5.0",
+    "asset": "vm-curator-v1.5.0-linux-x86_64.tar.gz",
+    "sha256": "5a0db8a3c30fe36ba4247f3eb3cb2079eb33c02314baa443724d2add1575c016",
+    "bin": "vm-curator",
+    "raw": false,
+    "description": "A fast and friendly TUI to build and manage QEMU/KVM virtual machines for desktop use with working 3D acceleration (para-virtualized and pass-through.)",
+    "homepage": "https://github.com/mroboff/vm-curator"
+  },
+  "wlctl": {
+    "repo": "aashish-thapa/wlctl",
+    "tag": "v0.1.10",
+    "version": "0.1.10",
+    "asset": "wlctl-x86_64-unknown-linux-musl",
+    "sha256": "d980e56367f40a507463c645e690e052ff7a1a72bd7b945efc1a8fbd7c7c9927",
+    "bin": "wlctl",
+    "raw": true,
+    "description": "TUI for managing wifi/ethernet/vpn on Linux with Network Manager",
+    "homepage": "https://github.com/aashish-thapa/wlctl"
+  }
+}

@@ -3,8 +3,8 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-    tetron-src = { url = "github:tetronos/tetron/v0.15.12"; flake = false; };
-    tetron-wm-src = { url = "github:tetronos/tetron-wm/v0.15.39"; flake = false; };
+    tetron-src = { url = "github:tetronos/tetron/v0.16.2"; flake = false; };
+    tetron-wm-src = { url = "github:tetronos/tetron-wm/v0.15.50"; flake = false; };
     # Same kmscon as the Debian TetronOS (10.0.4); nixpkgs 26.05 ships 9.3.5,
     # which the touchpad patch does not fit (src/config.c and friends differ).
     kmscon-src = { url = "github:kmscon/kmscon/v10.0.4"; flake = false; };
@@ -12,12 +12,12 @@
     libtsm-src = { url = "github:kmscon/libtsm/v4.8.0"; flake = false; };
     # The tetron-catalog git crate include_str!s ../../../assets/catalog.json, a file
     # outside the crate, so cargo vendoring drops it. Pinned to the rev in the
-    # tetron-wm v0.15.39 Cargo.lock; must move with it.
-    tetron-appstore-src = { url = "github:tetronos/tetron-appstore/eabf24711079d0167df33b132c1a08c241d62e36"; flake = false; };
-    tetron-tui-src = { url = "github:tetronos/tetron-tui/v0.15.5"; flake = false; };
+    # tetron-wm v0.15.50 Cargo.lock; must move with it.
+    tetron-appstore-src = { url = "github:tetronos/tetron-appstore/3117f77a35142e9fefe03fe6defc576cf95256a7"; flake = false; };
+    tetron-tui-src = { url = "github:tetronos/tetron-tui/v0.15.9"; flake = false; };
     casttui-src = { url = "github:tetronos/casttui/v0.15.1"; flake = false; };
-    # Debian TetronOS sources reused here (tetronos-ssh-temp). tetron-os v0.15.15.
-    tetron-os-src = { url = "github:tetronos/tetron-os/59354005708bd24621babb44fe69fa5af243f868"; flake = false; };
+    # Debian TetronOS sources reused here (tetronos-ssh-temp). tetron-os v0.16.0.
+    tetron-os-src = { url = "github:tetronos/tetron-os/4f5647566333f564ffdec097361b9b4d621c648b"; flake = false; };
     # Partitioning for the installer (plan section 12).
     disko = { url = "github:nix-community/disko/latest"; inputs.nixpkgs.follows = "nixpkgs"; };
   };
@@ -30,14 +30,16 @@
       # nixpkgs package, so a desktop NixOS or any distro with Nix can use it
       # and every dependency comes from cache.nixos.org.
       suite = final: prev: {
-        tetron = final.callPackage ./pkgs/tetron.nix { src = tetron-src; version = "0.15.12"; };
-        tetron-wm = final.callPackage ./pkgs/tetron-wm.nix { src = tetron-wm-src; version = "0.15.39"; catalogSrc = tetron-appstore-src; };
-        tetron-tui = final.callPackage ./pkgs/tetron-tui.nix { src = tetron-tui-src; version = "0.15.5"; };
+        tetron = final.callPackage ./pkgs/tetron.nix { src = tetron-src; version = "0.16.2"; };
+        tetron-wm = final.callPackage ./pkgs/tetron-wm.nix { src = tetron-wm-src; version = "0.15.50"; catalogSrc = tetron-appstore-src; };
+        tetron-tui = final.callPackage ./pkgs/tetron-tui.nix { src = tetron-tui-src; version = "0.15.9"; };
         casttui = final.callPackage ./pkgs/casttui.nix { src = casttui-src; version = "0.15.1"; };
         # Release zip, not source: the hash is the release's .zip.sha256.
         tetron-ladybird = final.callPackage ./pkgs/tetron-ladybird.nix {
-          version = "0.15.8"; sha256 = "bbc2d3d066dc1eb38499f565d46433fb7cdb19361ae3053fc9da8a80e9039620";
+          version = "0.15.15"; sha256 = "abf37a2b0fd75a7da42d2bf8a63ade144fca9f8fbd68b749d29c173f06e65ed3";
         };
+        # GitHub-only apps of the collections, from their upstream releases.
+        tetronReleaseApps = lib.mapAttrs (n: a: final.callPackage ./pkgs/release-app.nix (a // { name = n; })) (lib.importJSON ./pkgs/release-apps.json);
         tetronos-ssh-temp = final.callPackage ./pkgs/tetronos-ssh-temp.nix { src = tetron-os-src; };
         # The console on the VTs (as on the Debian TetronOS); kmscon is the fallback.
         vtium = final.callPackage ./pkgs/vtium.nix { libxkbcommon = final.libxkbcommon-console; };
@@ -91,8 +93,16 @@
       pkgs = import nixpkgs { inherit system; overlays = [ overlay ]; };
       # sharedModules without the overlay, for nixosTests (their pkgs is fixed
       # and already has the overlay); modules adds it for real systems.
-      modules = [ { nixpkgs.overlays = [ overlay ]; } ] ++ sharedModules;
+      # The console overlay (no X11 in cairo, pango, dbus, pipewire) goes only to
+      # a system with no desktop collection on: the collections' apps link those
+      # libraries and would otherwise compile from source (and gtk fails to build).
+      consoleOverlayModule = { config, lib, ... }: {
+        nixpkgs.overlays = [ (lib.composeManyExtensions [ suite edition ]) ]
+          ++ lib.optional (!config.tetron-nixos.desktop.anyEnabled) console;
+      };
+      modules = [ consoleOverlayModule ] ++ sharedModules;
       # One module per suite component, each usable alone on any NixOS.
+      desktopModule = import ./modules/desktop.nix self;
       componentModules = {
         tetron = import ./modules/tetron.nix self;
         tetron-tui = import ./modules/tetron-tui.nix self;
@@ -101,7 +111,7 @@
         casttui = import ./modules/casttui.nix self;
         tetron-ladybird = import ./modules/tetron-ladybird.nix self;
       };
-      sharedModules = lib.attrValues componentModules ++ [ ./modules/edition.nix ./modules/no-gui.nix ./modules/firmware-wifi.nix ./modules/base.nix ./modules/sound.nix ./modules/branding.nix ./modules/storage.nix ];
+      sharedModules = lib.attrValues componentModules ++ [ desktopModule ./modules/edition.nix ./modules/no-gui.nix ./modules/firmware-wifi.nix ./modules/base.nix ./modules/sound.nix ./modules/branding.nix ./modules/storage.nix ];
       # What an installed machine's host flake gets as its tetron-nixos copy.
       source = lib.fileset.toSource {
         root = ./.;
@@ -123,6 +133,7 @@
       # Components alone (services.tetron, programs.tetron-tui, programs.tetron-wm,
       # services.tetron-console), or the whole edition as default.
       nixosModules = componentModules // {
+        desktop = desktopModule;
         default = { imports = modules; };
       };
 
@@ -134,6 +145,8 @@
           kmscon = p.kmscon-tetron;
         } // lib.optionalAttrs (sys == system) {
           inherit (pkgs) tetron-nixos-install tetron-ladybird vtium;
+        } // lib.optionalAttrs (sys == system) (lib.mapAttrs' (n: names: lib.nameValuePair "collection-${n}" ((suitePkgs sys).buildEnv { name = "tetron-collection-${n}"; paths = import ./lib/collection-packages.nix { inherit lib; pkgs = suitePkgs sys; } names; ignoreCollisions = true; })) (lib.importJSON ./lib/collections.json))
+        // lib.optionalAttrs (sys == system) {
           iso = self.nixosConfigurations.iso.config.system.build.isoImage;
           iso-baseline = self.nixosConfigurations.iso-baseline.config.system.build.isoImage;
           default = self.packages.${system}.iso;
