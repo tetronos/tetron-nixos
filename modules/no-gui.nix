@@ -8,7 +8,8 @@
   # su's pam_xauth forwards X credentials and pulls in xauth.
   security.pam.services.su.forwardXAuth = lib.mkForce false;
 
-  system.forbiddenDependenciesRegexes = [
+  # A system with a desktop collection on (tetron-nixos.desktop) has GUI libraries.
+  system.forbiddenDependenciesRegexes = lib.mkIf (!config.tetron-nixos.desktop.anyEnabled) [
     "-libx11-[0-9]"
     "-libxcb-[0-9]"
     "-libxau-[0-9]"
