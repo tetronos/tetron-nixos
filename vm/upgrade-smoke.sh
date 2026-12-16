@@ -29,5 +29,6 @@ start=$(date +%s)
 if ssh_ "systemctl start --wait tetron-nixos-upgrade@add-$names.service" > "$out/upgrade.log" 2>&1; then echo "upgrade: ok in $(( $(date +%s) - start ))s"; else echo "upgrade: FAILED"; fi
 ssh_ 'tail -15 /var/log/tetron-nixos-upgrade.log; cat /etc/tetronos-config/install.json | head -c 400; echo; git -C /etc/tetronos-config log --oneline; nixos-rebuild list-generations | head -4; tetron-nixos-upgrade status; df -h / | tail -1; for c in btop bat mpv htop; do command -v $c || echo "missing $c"; done; systemctl --failed --no-legend' > "$out/after.txt" 2>&1 || true
 cat "$out/after.txt"
-ssh_ 'sudo systemctl poweroff' 2>/dev/null || true
-sleep 10
+# A clean shutdown: the trap's kill would lose unflushed writes.
+ssh_ 'echo tetronos | sudo -S -p "" systemctl poweroff' 2>/dev/null || true
+for _ in $(seq 60); do kill -0 "$(cat "$pid" 2>/dev/null)" 2>/dev/null || break; sleep 2; done
