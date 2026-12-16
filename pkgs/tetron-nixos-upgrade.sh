@@ -90,10 +90,11 @@ add|remove|--instance)
   setlist "$CFG" $want
   git -C "$CFG" add -A
   echo "== plan: $act $* (collections after: ${want:-none})"
-  read -r dl un < <(plan)
+  if ! r=$(plan); then cat "$keep" > "$CFG/install.json"; git -C "$CFG" add -A; die "dry build failed; the system and install.json are unchanged"; fi
+  read -r dl un <<<"$r"
   free=$(df -BM --output=avail /nix/store | tail -1 | tr -dc 0-9)
   echo "== download $dl MiB, unpacked $un MiB, free $free MiB"
-  if [ "$free" -lt $(( un * 12 / 10 + 1024 )) ]; then cat "$keep" > "$CFG/install.json"; die "not enough free space on /nix/store ($free MiB free, need $(( un * 12 / 10 + 1024 )) MiB)"; fi
+  if [ "$free" -lt $(( un * 12 / 10 + 1024 )) ]; then cat "$keep" > "$CFG/install.json"; git -C "$CFG" add -A; die "not enough free space on /nix/store ($free MiB free, need $(( un * 12 / 10 + 1024 )) MiB)"; fi
   echo "== nixos-rebuild switch"
   if nixos-rebuild switch --flake "$CFG#$(host)"; then
     git -C "$CFG" add -A
