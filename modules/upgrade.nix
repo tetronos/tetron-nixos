@@ -22,7 +22,7 @@
   security.polkit.extraConfig = ''
     polkit.addRule(function (action, subject) {
       if (action.id == "org.freedesktop.systemd1.manage-units" &&
-          /^tetron-nixos-upgrade@(add|remove)-[A-Za-z]+\.service$/.test(action.lookup("unit")) &&
+          /^tetron-nixos-upgrade@(add|remove)-[A-Za-z-]+\.service$/.test(action.lookup("unit")) &&
           subject.isInGroup("tetron")) {
         return polkit.Result.YES;
       }

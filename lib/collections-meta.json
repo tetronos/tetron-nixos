@@ -1,0 +1,25 @@
+{
+ "essentials": {
+  "description": "The apps a working terminal machine should have, one good pick per need",
+  "advises": []
+ },
+ "extras": {
+  "description": "Further apps for special needs",
+  "advises": [
+   "recommended",
+   "essentials",
+   "tetron-wm-tools"
+  ]
+ },
+ "recommended": {
+  "description": "More good terminal apps for daily work",
+  "advises": [
+   "essentials",
+   "tetron-wm-tools"
+  ]
+ },
+ "tetron-wm-tools": {
+  "description": "The tools tetron-wm's own features call",
+  "advises": []
+ }
+}
