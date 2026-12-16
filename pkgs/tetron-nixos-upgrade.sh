@@ -9,7 +9,7 @@
 #   tetron-nixos-upgrade size COLLECTION...   JSON: download and unpacked MiB if added
 # A collection is essentials, recommended, extras or wmTools (also: tetron-wm-tools).
 #   tetron-nixos-upgrade add|remove COLLECTION...
-#   tetron-nixos-upgrade --instance add-NAME | remove-NAME   (the systemd unit)
+#   tetron-nixos-upgrade --instance add-NAME[:NAME...] | remove-NAME[:NAME...]   (the systemd unit)
 export PATH="$PATH:/run/current-system/sw/bin"
 CFG=${TETRON_NIXOS_CONFIG:-/etc/tetronos-config}
 ALL="essentials recommended extras wmTools"
@@ -69,7 +69,9 @@ size)
 add|remove|--instance)
   [ "$(id -u)" = 0 ] || die "run as root (or: systemctl start tetron-nixos-upgrade@add-NAME)"
   need_installed
-  if [ "$1" = --instance ]; then act=${2%%-*}; set -- "$act" "${2#*-}"; fi
+  # The unit instance is add-A:B or remove-A:B (a unit name has no spaces).
+  # shellcheck disable=SC2086
+  if [ "$1" = --instance ]; then act=${2%%-*}; rest=${2#*-}; set -- "$act" ${rest//:/ }; fi
   act=$1; shift
   # shellcheck disable=SC2046
   set -- $(for c in "$@"; do norm "$c"; done); [ $# -ge 1 ] || die "usage: tetron-nixos-upgrade $act COLLECTION..."
