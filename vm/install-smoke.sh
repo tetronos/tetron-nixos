@@ -30,7 +30,7 @@ wait_ssh() {
 	while [ $(( $(date +%s) - t )) -lt 240 ]; do ssh_ true 2>/dev/null && { echo "$1: ssh after $(( $(date +%s) - t ))s"; return 0; }; sleep 3; done
 	echo "$1: no ssh within 240 s"; return 1
 }
-stop() { ssh_ 'sudo systemctl poweroff' 2>/dev/null || true; t=0; while kill -0 "$(cat "$pid")" 2>/dev/null && [ $t -lt 60 ]; do sleep 2; t=$((t+2)); done; kill "$(cat "$pid")" 2>/dev/null || true; }
+stop() { ssh_ 'echo tetronos | sudo -S -p "" systemctl poweroff' 2>/dev/null || true; t=0; while kill -0 "$(cat "$pid")" 2>/dev/null && [ $t -lt 60 ]; do sleep 2; t=$((t+2)); done; kill "$(cat "$pid")" 2>/dev/null || true; }
 
 run live "-cdrom $iso -boot d"
 live_ssh_unlock "$out/mon-live" "$port" || exit 1

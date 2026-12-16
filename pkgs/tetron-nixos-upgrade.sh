@@ -29,7 +29,9 @@ generation() { readlink /nix/var/nix/profiles/system | sed 's/^system-\([0-9]*\)
 
 # Plan (dry build) as: "download_MiB unpacked_MiB" for the install.json now in DIR (default $CFG).
 plan() {
-  nixos-rebuild dry-build --flake "${1:-$CFG}#$(host)" 2>&1 | awk '
+  local out
+  out=$(nixos-rebuild dry-build --flake "${1:-$CFG}#$(host)" 2>&1) || { printf '%s\n' "$out" >&2; return 1; }
+  printf '%s\n' "$out" | awk '
     function mib(v, u) { return u == "GiB" ? v * 1024 : u == "KiB" ? v / 1024 : v }
     match($0, /\(([0-9.]+) (KiB|MiB|GiB) download, ([0-9.]+) (KiB|MiB|GiB) unpacked\)/, m) { d = mib(m[1], m[2]); u = mib(m[3], m[4]) }
     END { printf "%d %d\n", d, u }'
@@ -64,7 +66,7 @@ size)
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
   cp -a "$CFG/." "$tmp"
   # shellcheck disable=SC2046
-  setlist "$tmp" $(current) $(for c in "$@"; do norm "$c"; done); git -C "$tmp" add -A; r=$(plan "$tmp")
+  setlist "$tmp" $(current) $(for c in "$@"; do norm "$c"; done); git -C "$tmp" add -A; r=$(plan "$tmp") || die "dry build failed"
   echo "$r" | jq -R --arg c "$*" 'split(" ") | {collections:$c, download_mib:(.[0]|tonumber), unpacked_mib:(.[1]|tonumber)}' ;;
 add|remove|--instance)
   [ "$(id -u)" = 0 ] || die "run as root (or: systemctl start tetron-nixos-upgrade@add-NAME)"
@@ -96,6 +98,7 @@ add|remove|--instance)
   if nixos-rebuild switch --flake "$CFG#$(host)"; then
     git -C "$CFG" add -A
     git -C "$CFG" -c user.name=tetron-nixos-upgrade -c user.email=upgrade@tetron-nixos.invalid commit -qm "desktop: $act $*" || true
+    sync # a power cut after "applied" must not leave empty files in the store or the config repo
     echo "== applied: generation $(generation)"
   else
     cat "$keep" > "$CFG/install.json"; git -C "$CFG" add -A
