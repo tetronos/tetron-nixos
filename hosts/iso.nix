@@ -76,11 +76,7 @@ in
     pathConfig.PathChanged = "/etc/shadow";
   };
 
-  # Spike only: Intel wifi for the ThinkPad P1. The policy (module default) is
-  # the full Debian tetronos-firmware-wifi set.
-  tetron-nixos.firmware.wifi = [ "iwlwifi-*" "intel/iwlwifi" ];
-
-  users.users.tetronos = { isNormalUser = true; extraGroups = [ "wheel" "tetron" "video" "input" "networkmanager" ]; initialPassword = "tetronos"; };
+  users.users.tetronos = { isNormalUser = true; extraGroups = [ "wheel" "tetron" "video" "input" "networkmanager" "audio" ]; initialPassword = "tetronos"; };
   security.sudo.wheelNeedsPassword = false;
   services.getty.autologinUser = "tetronos";
   services.tetron.operator = "tetronos";

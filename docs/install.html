@@ -209,8 +209,7 @@ sudo dd if=result/iso/tetronos-nixos-*.iso \
   "disk": "/dev/disk/by-id/nvme-EXAMPLE_MODEL_SERIAL",
   "hostname": "mybox",
   "user": { "name": "alice", "hashedPassword": "..." },
-  "ssh_at_boot": false,
-  "wifi_firmware": []
+  "ssh_at_boot": false
 }</pre>
   <pre>mkpasswd -m sha-512          # paste the output as hashedPassword
 sudo tetron-nixos-install install.json</pre>

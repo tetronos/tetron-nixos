@@ -32,6 +32,15 @@ class ServerNixInstall(UserStory):
     priority = "high"
 
 
+class ConsoleHardware(Req):
+    '''Sound and screen brightness work for the console user, in the live
+    session and on an installed system. A console login has no logind seat,
+    so logind grants no device access and refuses SetBrightness: the user is
+    in the audio and video groups, and a udev rule gives the video group the
+    backlight. The live ISO carries wifi firmware of every vendor, the sound
+    firmware of Intel laptops (SOF) and the Intel and AMD graphics firmware.'''
+
+
 class TetronWmFromRelease(Req):
     '''tetron-wm is packaged from the .deb of its GitHub release (amd64 and
     arm64), pinned by version and by the sha256 of each .deb, because its

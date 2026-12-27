@@ -10,6 +10,8 @@
 
   config = lib.mkIf config.tetron-nixos.sound.enable {
     security.rtkit.enable = true;
+    # Sound DSP firmware: many Intel laptops have no sound card without it.
+    hardware.firmware = [ pkgs.sof-firmware ];
     services.pipewire = {
       enable = true;
       alsa.enable = true;
