@@ -1,26 +1,56 @@
-# tetron-wm: the console window manager. Git dependencies (tetron-proto,
-# tetron-catalog) are fetched by builtins.fetchGit at the Cargo.lock revisions.
-{ lib, rustPlatform, makeWrapper, fontconfig, chafa, curl, openssh, src, version, catalogSrc }:
+# tetron-wm: the console window manager, from its release .deb. Its source is
+# not published. The .deb is the one file that holds the program, the start
+# page script and the license texts.
+#
+# autoPatchelfHook points the program at Nix's loader and at libgcc_s; it needs
+# nothing else besides glibc.
+{ lib, stdenv, fetchurl, dpkg, autoPatchelfHook, makeWrapper, fontconfig, chafa, curl, openssh, version, hashes }:
 
-rustPlatform.buildRustPackage {
+let
+  system = stdenv.hostPlatform.system;
+  arch = { x86_64-linux = "amd64"; aarch64-linux = "arm64"; }.${system} or (throw "tetron-wm: no release for ${system}");
+in
+stdenv.mkDerivation {
   pname = "tetron-wm";
-  inherit version src;
-  # The label must match the source: a stale flake.lock once shipped v0.15.21 as 0.15.22.
-  postPatch = ''
-    grep -qx 'version = "${version}"' Cargo.toml || { echo "version label ${version} does not match Cargo.toml" >&2; exit 1; }
+  inherit version;
+  src = fetchurl {
+    url = "https://github.com/tetronos/tetron-wm/releases/download/v${version}/tetron-wm_${version}-1_${arch}.deb";
+    sha256 = hashes.${arch};
+  };
+  nativeBuildInputs = [ dpkg autoPatchelfHook makeWrapper ];
+  buildInputs = [ stdenv.cc.cc.lib ];
+  unpackPhase = ''
+    runHook preUnpack
+    dpkg-deb -x $src .
+    runHook postUnpack
   '';
-  cargoLock = { lockFile = "${src}/Cargo.lock"; allowBuiltinFetchGit = true; };
-  doCheck = false;
-  nativeBuildInputs = [ makeWrapper ];
-  # Workaround (finding C8): the vendored tetron-catalog crate resolves
-  # src/../../../assets/catalog.json to $NIX_BUILD_TOP/assets/catalog.json.
-  preBuild = ''
-    mkdir -p "$NIX_BUILD_TOP/assets"
-    cp ${catalogSrc}/assets/catalog.json ${catalogSrc}/assets/suite-apps.txt "$NIX_BUILD_TOP/assets/"
-  '';
-  postInstall = ''
-    install -Dm755 scripts/tetron-wm-startpage $out/bin/tetron-wm-startpage
+  installPhase = ''
+    runHook preInstall
+    install -Dm755 -t $out/bin usr/bin/tetron-wm usr/bin/tetron-wm-startpage
+    mkdir -p $out/share/doc
+    cp -r usr/share/doc/tetron-wm $out/share/doc/
     wrapProgram $out/bin/tetron-wm --prefix PATH : ${lib.makeBinPath [ fontconfig.bin chafa curl openssh ]}
+    runHook postInstall
   '';
-  meta = { mainProgram = "tetron-wm"; };
+  # A program that does not load, or another version than the label, fails here.
+  doInstallCheck = true;
+  installCheckPhase = ''
+    $out/bin/tetron-wm --version | grep -qx "tetron-wm ${version}"
+  '';
+  meta = {
+    description = "Window manager and desktop for the terminal";
+    homepage = "https://tetronos.github.io/tetron-wm/";
+    mainProgram = "tetron-wm";
+    # Up to 0.15.59 MIT; later versions are free for noncommercial use and may
+    # be passed on unmodified (LICENSE and NOTICE.md in share/doc/tetron-wm).
+    license = if lib.versionAtLeast "0.15.59" version then lib.licenses.mit else {
+      shortName = "PolyForm-Strict-1.0.0";
+      fullName = "PolyForm Strict License 1.0.0, with permission to pass on unmodified packages";
+      url = "https://github.com/tetronos/tetron-wm/blob/main/NOTICE.md";
+      free = false;
+      redistributable = true;
+    };
+    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
+    platforms = [ "x86_64-linux" "aarch64-linux" ];
+  };
 }
