@@ -10,14 +10,16 @@
     # kmscon 10.0.4 needs libtsm >= 4.8.0 (its wrap file pins v4.8.0); nixpkgs has 4.5.0.
     libtsm-src = { url = "github:kmscon/libtsm/v4.8.0"; flake = false; };
     tetron-tui-src = { url = "github:tetronos/tetron-tui/v0.15.9"; flake = false; };
-    casttui-src = { url = "github:tetronos/casttui/v0.15.1"; flake = false; };
+    casttui-src = { url = "github:tetronos/casttui/v0.16.0"; flake = false; };
+    tetron-bmctui-src = { url = "github:tetronos/tetron-bmctui/v0.16.0"; flake = false; };
+    tetron-amttui-src = { url = "github:tetronos/tetron-amttui/v0.16.0"; flake = false; };
     # Debian TetronOS sources reused here (tetronos-ssh-temp). tetron-os v0.16.0.
     tetron-os-src = { url = "github:tetronos/tetron-os/4f5647566333f564ffdec097361b9b4d621c648b"; flake = false; };
     # Partitioning for the installer (plan section 12).
     disko = { url = "github:nix-community/disko/latest"; inputs.nixpkgs.follows = "nixpkgs"; };
   };
 
-  outputs = inputs@{ self, nixpkgs, disko, tetron-src, tetron-tui-src, casttui-src, tetron-os-src, kmscon-src, libtsm-src }:
+  outputs = inputs@{ self, nixpkgs, disko, tetron-src, tetron-tui-src, casttui-src, tetron-bmctui-src, tetron-amttui-src, tetron-os-src, kmscon-src, libtsm-src }:
     let
       lib = nixpkgs.lib;
       system = "x86_64-linux";
@@ -35,10 +37,12 @@
           };
         };
         tetron-tui = final.callPackage ./pkgs/tetron-tui.nix { src = tetron-tui-src; version = "0.15.9"; };
-        casttui = final.callPackage ./pkgs/casttui.nix { src = casttui-src; version = "0.15.1"; };
+        casttui = final.callPackage ./pkgs/casttui.nix { src = casttui-src; version = "0.16.0"; };
+        tetron-bmctui = final.callPackage ./pkgs/tetron-bmctui.nix { src = tetron-bmctui-src; version = "0.16.0"; };
+        tetron-amttui = final.callPackage ./pkgs/tetron-amttui.nix { src = tetron-amttui-src; version = "0.16.0"; };
         # Release zip, not source: the hash is the release's .zip.sha256.
         tetron-ladybird = final.callPackage ./pkgs/tetron-ladybird.nix {
-          version = "0.15.15"; sha256 = "abf37a2b0fd75a7da42d2bf8a63ade144fca9f8fbd68b749d29c173f06e65ed3";
+          version = "0.16.9"; sha256 = "82587f51af13a9cdf25a9d861376f3e2e55c5d6cc9abfd36bd4ce08c9e3e4a6b";
         };
         # GitHub-only apps of the collections, from their upstream releases.
         tetronReleaseApps = lib.mapAttrs (n: a: final.callPackage ./pkgs/release-app.nix (a // { name = n; })) (lib.importJSON ./pkgs/release-apps.json);
@@ -123,18 +127,25 @@
         casttui = import ./modules/casttui.nix self;
         tetron-ladybird = import ./modules/tetron-ladybird.nix self;
       };
-      sharedModules = lib.attrValues componentModules ++ [ desktopModule ./modules/upgrade.nix ./modules/edition.nix ./modules/no-gui.nix ./modules/firmware-wifi.nix ./modules/base.nix ./modules/sound.nix ./modules/branding.nix ./modules/storage.nix ];
+      sharedModules = lib.attrValues componentModules ++ [ desktopModule (import ./modules/suite.nix self) ./modules/upgrade.nix ./modules/edition.nix ./modules/no-gui.nix ./modules/firmware-wifi.nix ./modules/base.nix ./modules/sound.nix ./modules/branding.nix ./modules/storage.nix ];
       # What an installed machine's host flake gets as its tetron-nixos copy.
       source = lib.fileset.toSource {
         root = ./.;
         fileset = lib.fileset.unions [ ./flake.nix ./flake.lock ./lib ./modules ./pkgs ./hosts ./tests ];
       };
       # The live ISO carries the source and every flake input, so the installer
-      # evaluates the host flake without fetching sources.
+      # evaluates the host flake without fetching sources. It also carries one
+      # complete installed system: the live system lacks outputs an installed one
+      # has (man pages, GRUB), and Nix compiles a whole package for one missing
+      # output. With it the installer copies, and builds only what is the host's own.
       installerModule = { pkgs, ... }: {
         environment.etc."tetron-nixos/source".source = source;
         environment.systemPackages = [ pkgs.tetron-nixos-install ];
-        system.extraDependencies = map (i: i.outPath) (lib.attrValues (removeAttrs inputs [ "self" ]));
+        system.extraDependencies = map (i: i.outPath) (lib.attrValues (removeAttrs inputs [ "self" ]))
+          ++ [ installTarget.config.system.build.toplevel ];
+      };
+      installTarget = self.lib.mkHost {
+        install = { disk = "/dev/disk/by-id/none"; hostname = "tetronos"; user = { name = "tetronos"; hashedPassword = "!"; }; };
       };
     in {
       overlays = { default = overlay; inherit suite console edition; };
@@ -153,7 +164,7 @@
       # images on x86_64 only.
       packages = lib.genAttrs systems (sys:
         let p = suitePkgs sys; in {
-          inherit (p) tetron tetron-wm tetron-tui casttui tetronos-ssh-temp;
+          inherit (p) tetron tetron-wm tetron-tui casttui tetron-bmctui tetron-amttui tetronos-ssh-temp;
           kmscon = p.kmscon-tetron;
         } // lib.optionalAttrs (sys == system) {
           inherit (pkgs) tetron-nixos-install tetron-ladybird vtium;

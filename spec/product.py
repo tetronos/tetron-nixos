@@ -15,7 +15,8 @@ class Flavour(Req):
 
 class ConsoleNative(Req):
     '''Same product identity as TetronOS: kmscon console, tetron-wm, tetron
-    mesh. No X11 and no Wayland in any closure.
+    mesh. No X server and no Wayland in any closure. The only X11 client
+    libraries allowed are the four that casttui's ffmpeg links.
     '''
 
 
@@ -30,6 +31,20 @@ class ServerNixInstall(UserStory):
     """
     brief_title = "Declarative install of the NixOS flavour"
     priority = "high"
+
+
+class AppSuite(Req):
+    '''The live ISO and an installed system have the TetronOS app suite by
+    default: tetron-ladybird, casttui, tetron-bmctui and tetron-amttui, with
+    the programs they run (ipmitool, meshcmd, curl, openssl). A host turns it
+    off with tetron-nixos.suite.enable. The ISO stays under 2 GiB, the limit
+    of a GitHub release file.'''
+
+
+class FastInstall(Req):
+    '''The installer compiles none of the packages of a default installation:
+    the ISO carries them, built. Only files that depend on the host (users,
+    units, initrd, boot menu) are built during an installation.'''
 
 
 class ConsoleHardware(Req):

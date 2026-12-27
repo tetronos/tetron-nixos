@@ -57,4 +57,8 @@ cat "$out/checks-$mode.txt"
 rc=0
 ssh_ 'wpctl status | sed -n "/Sinks:/,/Sources:/p" | grep -q "\[vol:"' && echo "PASS PipeWire has a sound output" || { echo "FAIL PipeWire has no sound output"; rc=1; }
 ssh_ 'cat /etc/udev/rules.d/*backlight* /etc/udev/rules.d/*brightnessctl* 2>/dev/null | grep -q backlight && id -nG | grep -qw video' && echo "PASS the video group gets the backlight" || { echo "FAIL no backlight rule for the video group"; rc=1; }
+for c in tetron-ladybird casttui tetron-bmctui tetron-amttui; do
+	v=$(ssh_ "$c --version 2>&1 | head -1") && echo "$v" | grep -q '[0-9]\.[0-9]' && echo "PASS $v" || { echo "FAIL $c: $v"; rc=1; }
+done
+ssh_ 'd=$(dirname "$(readlink -f "$(command -v tetron-amttui)")"); "$d/../lib/tetron-amttui/meshcmd" 2>&1 | grep -qi "meshcmd\|MeshCentral"' && echo "PASS meshcmd starts" || { echo "FAIL meshcmd does not start"; rc=1; }
 exit $rc
