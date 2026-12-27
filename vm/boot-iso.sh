@@ -60,5 +60,6 @@ ssh_ 'cat /etc/udev/rules.d/*backlight* /etc/udev/rules.d/*brightnessctl* 2>/dev
 for c in tetron-ladybird casttui tetron-bmctui tetron-amttui; do
 	v=$(ssh_ "$c --version 2>&1 | head -1") && echo "$v" | grep -q '[0-9]\.[0-9]' && echo "PASS $v" || { echo "FAIL $c: $v"; rc=1; }
 done
+ssh_ "cat > lc.sh; sh lc.sh" < "$(dirname "$0")/ladybird-check.sh" || rc=1
 ssh_ 'd=$(dirname "$(readlink -f "$(command -v tetron-amttui)")"); "$d/../lib/tetron-amttui/meshcmd" 2>&1 | grep -qi "meshcmd\|MeshCentral"' && echo "PASS meshcmd starts" || { echo "FAIL meshcmd does not start"; rc=1; }
 exit $rc

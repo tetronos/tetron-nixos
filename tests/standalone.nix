@@ -29,10 +29,7 @@ pkgs.testers.runNixOSTest {
     # sequences and spaces are dropped first). This needs the module's
     # monospace font: without one WebContent stops at start.
     plain.succeed("tetron-ladybird --version >&2")
-    plain.succeed("su - alice -c 'mkdir -p p && echo \"<p>Release check page: tetron works.</p>\" > p/index.html'")
-    plain.succeed("su - alice -c 'TERM=xterm-256color timeout 30 script -qfec \"stty cols 120 rows 40; tetron-ladybird file:///home/alice/p/index.html\" out >/dev/null 2>&1 || true'")
-    plain.succeed("sed -e 's/\\x1b\\[[0-9;?<>:]*[a-zA-Z]//g' /home/alice/out | tr -d ' \\r\\n' | grep -q Releasecheckpage:tetronworks")
-    plain.fail("grep -i crash /home/alice/.local/state/tetron-ladybird/log")
+    plain.succeed("su - alice -c 'sh ${../vm/ladybird-check.sh}' >&2")
     plain.succeed("iptables -S | grep -q -- '--dport 45000:47000'")
     # tetron-wm writes the profile path, never the store path (WMNIX-003).
     plain.succeed("su - alice -c 'tetron-wm clip setup-mc' >&2")

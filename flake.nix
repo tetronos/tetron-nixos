@@ -131,7 +131,7 @@
       # What an installed machine's host flake gets as its tetron-nixos copy.
       source = lib.fileset.toSource {
         root = ./.;
-        fileset = lib.fileset.unions [ ./flake.nix ./flake.lock ./lib ./modules ./pkgs ./hosts ./tests ];
+        fileset = lib.fileset.unions [ ./flake.nix ./flake.lock ./lib ./modules ./pkgs ./hosts ./tests ./vm/ladybird-check.sh ];
       };
       # The live ISO carries the source and every flake input, so the installer
       # evaluates the host flake without fetching sources. It also carries one
