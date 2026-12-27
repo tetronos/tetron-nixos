@@ -2,9 +2,11 @@
 
 NixOS flavour of [TetronOS](https://github.com/tetronos/tetron-os): VTium console (kmscon as fallback), tetron-wm, tetron mesh. Everything is declarative, built from one flake. Status: beta; the live ISO and its installer are released (https://github.com/tetronos/tetron-nixos/releases).
 
-tetron-wm comes from its release package, not from source: its source is not published. Versions after 0.15.59 are free for noncommercial use only (https://github.com/tetronos/tetron-wm/blob/main/NOTICE.md); the flake allows that one package by name.
+tetron-wm comes from its release package, not from source: its source is not published. Versions after 0.15.59 are free for noncommercial use only (https://github.com/tetronos/tetron-wm#license); the flake allows that one package by name.
 
-The ISO is a minimal system, like the Server edition of the Debian flavor: the console desktop, the tetron mesh, ssh, sound, Wi-Fi firmware and drive mounting, without the Desktop edition's app collections, browser and dictation.
+The live ISO and an installed system have the console desktop, the tetron mesh, ssh, sound, screen brightness, Wi-Fi firmware, drive mounting and the TetronOS app suite: [tetron-ladybird](https://github.com/tetronos/tetron-ladybird) (web browser), [casttui](https://github.com/tetronos/casttui) (Chromecast), [tetron-bmctui](https://github.com/tetronos/tetron-bmctui) (server BMCs) and [tetron-amttui](https://github.com/tetronos/tetron-amttui) (Intel AMT). `tetron-nixos.suite.enable = false;` leaves the suite out. The app collections of the Debian Desktop edition can be added after the installation (Settings > App Collections). Dictation and Bluetooth are not included yet.
+
+The ISO carries a complete installed system, so an installation copies packages instead of compiling them. It still needs an internet connection.
 
 **The tetron-wm Store does not install apps on NixOS yet:** its install recipes use apt (and dnf, pacman, brew), none of them Nix. Add apps to `environment.systemPackages` in the host flake (`/etc/tetronos-config`) and run `nixos-rebuild switch`, or for one user `nix profile install nixpkgs#NAME`.
 
@@ -34,6 +36,8 @@ Each part of the tetron suite installs on its own, as `apt install tetron-tui` d
 | [tetron-wm](https://github.com/tetronos/tetron-wm), the desktop for your terminal | `tetron-wm` | `programs.tetron-wm` (`desktop.enable` adds its fonts and tools) |
 | The Debian TetronOS console layout: VTium on tty3 (Kitty and sixel pictures, touchpad tap; x86_64) with kmscon as its fallback, shown at boot; a plain login on tty1 for rescue; VTium logins on tty4 and tty5; kmscon on the other VTs; tetron-wm on the console logins | `vtium`, `kmscon` | `services.tetron-console` (`console = "kmscon"` for kmscon only) |
 | [casttui](https://github.com/tetronos/casttui), cast to a Chromecast | `casttui` | `programs.casttui` |
+| [tetron-bmctui](https://github.com/tetronos/tetron-bmctui), server BMCs over IPMI | `tetron-bmctui` | in `tetron-nixos.suite` |
+| [tetron-amttui](https://github.com/tetronos/tetron-amttui), Intel AMT machines | `tetron-amttui` | in `tetron-nixos.suite` |
 | [tetron-ladybird](https://github.com/tetronos/tetron-ladybird), a web browser for the terminal on the Ladybird engine (x86_64 only: the release build, patched for Nix) | `tetron-ladybird` | `programs.tetron-ladybird` (adds the fonts it needs) |
 
 ### Any Linux with Nix

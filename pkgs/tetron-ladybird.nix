@@ -3,7 +3,7 @@
 # pinned clang-22, a large build that the release already did.
 #
 # autoPatchelfHook points every program and library at Nix's loader and at
-# the store paths of the system libraries the .deb takes from apt (PulseAudio,
+# the store paths of the system libraries the .deb takes from apt (PulseAudio, PipeWire,
 # Vulkan, X11-xcb, libdrm, libatomic in gcc's lib). The bundled Ladybird
 # libraries resolve inside the package. The FFmpeg libraries are opened with
 # dlopen by name, which only searches RUNPATH, so lib/ is appended to every
@@ -12,7 +12,7 @@
 # The tree keeps its layout under lib/tetron-ladybird because Ladybird finds
 # its helper processes (libexec) and resources (share/Lagom) relative to the
 # real program path; the bin/ wrapper execs that path.
-{ lib, stdenv, fetchurl, unzip, autoPatchelfHook, makeWrapper, libpulseaudio, vulkan-loader, libx11, libxcb, libdrm, version, sha256 }:
+{ lib, stdenv, fetchurl, unzip, autoPatchelfHook, makeWrapper, libpulseaudio, pipewire, vulkan-loader, libx11, libxcb, libdrm, version, sha256 }:
 
 stdenv.mkDerivation {
   pname = "tetron-ladybird";
@@ -23,7 +23,7 @@ stdenv.mkDerivation {
   };
   sourceRoot = "tetron-ladybird";
   nativeBuildInputs = [ unzip autoPatchelfHook makeWrapper ];
-  buildInputs = [ stdenv.cc.cc.lib libpulseaudio vulkan-loader libx11 libxcb libdrm ];
+  buildInputs = [ stdenv.cc.cc.lib libpulseaudio pipewire vulkan-loader libx11 libxcb libdrm ];
   # Optional: Ladybird opens libgbm only for GPU buffers, which the terminal
   # browser does not use (it paints on the CPU).
   autoPatchelfIgnoreMissingDeps = [ "libgbm.so.1" ];

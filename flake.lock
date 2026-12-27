@@ -3,16 +3,16 @@
     "casttui-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1794952051,
-        "narHash": "sha256-aT1XPaoQGSA26YxhByDX2Hr7dlomTQADF81IqM9BsJE=",
+        "lastModified": 1797551900,
+        "narHash": "sha256-JyP3ImJOs0BDbGRaqysL/osgOUFkg2juglziV/rxtX0=",
         "owner": "tetronos",
         "repo": "casttui",
-        "rev": "1b01b91ba1808a5ee9a3edf20540af0a33e7804c",
+        "rev": "75077611db7aa57990b99b8a57ceb9f30a7e1a39",
         "type": "github"
       },
       "original": {
         "owner": "tetronos",
-        "ref": "v0.15.1",
+        "ref": "v0.16.0",
         "repo": "casttui",
         "type": "github"
       }
@@ -95,9 +95,45 @@
         "kmscon-src": "kmscon-src",
         "libtsm-src": "libtsm-src",
         "nixpkgs": "nixpkgs",
+        "tetron-amttui-src": "tetron-amttui-src",
+        "tetron-bmctui-src": "tetron-bmctui-src",
         "tetron-os-src": "tetron-os-src",
         "tetron-src": "tetron-src",
         "tetron-tui-src": "tetron-tui-src"
+      }
+    },
+    "tetron-amttui-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797795020,
+        "narHash": "sha256-J6FWCBrwDp9rWU3G05ZuIEBMdyqdk7nQ5HaCiS5Da+M=",
+        "owner": "tetronos",
+        "repo": "tetron-amttui",
+        "rev": "c34908728d4e70cffb628ccf53348f75f319e229",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tetronos",
+        "ref": "v0.16.0",
+        "repo": "tetron-amttui",
+        "type": "github"
+      }
+    },
+    "tetron-bmctui-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797802269,
+        "narHash": "sha256-Z+drixC+YntcsHMCvdn73g1m8oz4TMVbv44X7leVAZk=",
+        "owner": "tetronos",
+        "repo": "tetron-bmctui",
+        "rev": "9cc3d42257c963a38fff3a5da395b1ce344b0121",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tetronos",
+        "ref": "v0.16.0",
+        "repo": "tetron-bmctui",
+        "type": "github"
       }
     },
     "tetron-os-src": {

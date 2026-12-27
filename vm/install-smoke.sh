@@ -39,6 +39,9 @@ wait_ssh live
 sshpass -p "$pw" scp -P "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR tests/install/smoke.json tetronos@127.0.0.1:smoke.json
 start=$(date +%s)
 if ssh_ 'sudo tetron-nixos-install smoke.json' > "$out/install.log" 2>&1; then echo "install: ok in $(( $(date +%s) - start ))s"; else echo "install: FAILED, see $out/install.log"; tail -30 "$out/install.log"; exit 1; fi
+# The ISO carries the built packages: none of these may be compiled here.
+slow=$(grep -oE "^building '[^']*-(systemd|networkmanager|cairo|pango|pipewire|dbus|bluez|udisks|openssh|vala|graphviz|tetron|tetron-tui|vtium|kmscon)-[0-9][^']*\.drv'" "$out/install.log" | grep -v -e 'tar\.' -e '-dbus-1\.drv' || true) # dbus-1 is the host's bus configuration
+if [ -n "$slow" ]; then echo "FAIL the installer compiled packages:"; echo "$slow"; bad=1; else echo "PASS no package was compiled"; bad=0; fi
 stop
 
 pw=tetronos
@@ -56,4 +59,10 @@ nixos-rebuild list-generations 2>/dev/null | head -3
 systemd-analyze 2>/dev/null | head -1
 df -h / | tail -1' > "$out/checks.txt" 2>&1 || true
 cat "$out/checks.txt"
+for c in tetron-ladybird casttui tetron-bmctui tetron-amttui; do
+	v=$(ssh_ "$c --version 2>&1 | head -1") && echo "$v" | grep -q '[0-9]\.[0-9]' && echo "PASS $v" || { echo "FAIL $c: $v"; bad=1; }
+done
+ssh_ 'mkdir -p p && echo "<p>Release check page: tetron works.</p>" > p/i.html; TERM=xterm-256color timeout 15 script -qfec "stty cols 120 rows 40; tetron-ladybird file://$HOME/p/i.html" out >/dev/null 2>&1; sed -e "s/\x1b\[[0-9;?<>:]*[a-zA-Z]//g" out | tr -d " \r\n" | grep -q Releasecheckpage:tetronworks' && echo "PASS tetron-ladybird shows a page" || { echo "FAIL tetron-ladybird shows no page"; bad=1; }
+ssh_ 'id -nG | grep -qw audio && id -nG | grep -qw video && cat /etc/udev/rules.d/*brightnessctl* | grep -q backlight && [ -n "$(ls /run/current-system/firmware | grep iwlwifi)" ]' && echo "PASS sound, backlight and wifi firmware are set up" || { echo "FAIL sound, backlight or wifi firmware"; bad=1; }
 stop
+exit $bad
