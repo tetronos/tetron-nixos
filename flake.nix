@@ -4,16 +4,11 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     tetron-src = { url = "github:tetronos/tetron/v0.16.2"; flake = false; };
-    tetron-wm-src = { url = "github:tetronos/tetron-wm/v0.15.51"; flake = false; };
     # Same kmscon as the Debian TetronOS (10.0.4); nixpkgs 26.05 ships 9.3.5,
     # which the touchpad patch does not fit (src/config.c and friends differ).
     kmscon-src = { url = "github:kmscon/kmscon/v10.0.4"; flake = false; };
     # kmscon 10.0.4 needs libtsm >= 4.8.0 (its wrap file pins v4.8.0); nixpkgs has 4.5.0.
     libtsm-src = { url = "github:kmscon/libtsm/v4.8.0"; flake = false; };
-    # The tetron-catalog git crate include_str!s ../../../assets/catalog.json, a file
-    # outside the crate, so cargo vendoring drops it. Pinned to the rev in the
-    # tetron-wm v0.15.51 Cargo.lock; must move with it.
-    tetron-appstore-src = { url = "github:tetronos/tetron-appstore/3117f77a35142e9fefe03fe6defc576cf95256a7"; flake = false; };
     tetron-tui-src = { url = "github:tetronos/tetron-tui/v0.15.9"; flake = false; };
     casttui-src = { url = "github:tetronos/casttui/v0.15.1"; flake = false; };
     # Debian TetronOS sources reused here (tetronos-ssh-temp). tetron-os v0.16.0.
@@ -22,7 +17,7 @@
     disko = { url = "github:nix-community/disko/latest"; inputs.nixpkgs.follows = "nixpkgs"; };
   };
 
-  outputs = inputs@{ self, nixpkgs, disko, tetron-src, tetron-wm-src, tetron-appstore-src, tetron-tui-src, casttui-src, tetron-os-src, kmscon-src, libtsm-src }:
+  outputs = inputs@{ self, nixpkgs, disko, tetron-src, tetron-tui-src, casttui-src, tetron-os-src, kmscon-src, libtsm-src }:
     let
       lib = nixpkgs.lib;
       system = "x86_64-linux";
@@ -31,7 +26,14 @@
       # and every dependency comes from cache.nixos.org.
       suite = final: prev: {
         tetron = final.callPackage ./pkgs/tetron.nix { src = tetron-src; version = "0.16.2"; };
-        tetron-wm = final.callPackage ./pkgs/tetron-wm.nix { src = tetron-wm-src; version = "0.15.51"; catalogSrc = tetron-appstore-src; };
+        # Release .deb, not source: the hashes are the release's .deb.sha256 files.
+        tetron-wm = final.callPackage ./pkgs/tetron-wm.nix {
+          version = "0.15.59";
+          hashes = {
+            amd64 = "66e8e6b115718a279de65d49e2613cbc528b477666e2ef0ac6e7e92cb99d27a3";
+            arm64 = "76272795ba001847932f639a5ae1b1def5ab634cac107757f3fc18f518ce8dcb";
+          };
+        };
         tetron-tui = final.callPackage ./pkgs/tetron-tui.nix { src = tetron-tui-src; version = "0.15.9"; };
         casttui = final.callPackage ./pkgs/casttui.nix { src = casttui-src; version = "0.15.1"; };
         # Release zip, not source: the hash is the release's .zip.sha256.
@@ -95,14 +97,18 @@
       overlay = lib.composeManyExtensions [ suite console edition ];
       # Linux platforms the suite packages are built for (no macOS: USER).
       systems = [ "x86_64-linux" "aarch64-linux" ];
-      suitePkgs = sys: import nixpkgs { system = sys; overlays = [ suite ]; };
-      pkgs = import nixpkgs { inherit system; overlays = [ overlay ]; };
+      # tetron-wm after 0.15.59 is not under a free license (pkgs/tetron-wm.nix):
+      # allowed by name, so every other package still has to be free.
+      allowWm = { allowUnfreePredicate = p: lib.getName p == "tetron-wm"; };
+      suitePkgs = sys: import nixpkgs { system = sys; overlays = [ suite ]; config = allowWm; };
+      pkgs = import nixpkgs { inherit system; overlays = [ overlay ]; config = allowWm; };
       # sharedModules without the overlay, for nixosTests (their pkgs is fixed
       # and already has the overlay); modules adds it for real systems.
       # The console overlay (no X11 in cairo, pango, dbus, pipewire) goes only to
       # a system with no desktop collection on: the collections' apps link those
       # libraries and would otherwise compile from source (and gtk fails to build).
       consoleOverlayModule = { config, lib, ... }: {
+        nixpkgs.config = allowWm;
         nixpkgs.overlays = [ (lib.composeManyExtensions [ suite edition ]) ]
           ++ lib.optional (!config.tetron-nixos.desktop.anyEnabled) console;
       };

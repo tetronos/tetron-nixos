@@ -30,3 +30,12 @@ class ServerNixInstall(UserStory):
     """
     brief_title = "Declarative install of the NixOS flavour"
     priority = "high"
+
+
+class TetronWmFromRelease(Req):
+    '''tetron-wm is packaged from the .deb of its GitHub release (amd64 and
+    arm64), pinned by version and by the sha256 of each .deb, because its
+    source is not published. Its license texts are installed with it.
+    Versions after 0.15.59 are marked not free but redistributable; the
+    flake allows that package by name and no other package that is not
+    free. tetron-wm is part of every edition.'''

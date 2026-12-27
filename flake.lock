@@ -95,28 +95,9 @@
         "kmscon-src": "kmscon-src",
         "libtsm-src": "libtsm-src",
         "nixpkgs": "nixpkgs",
-        "tetron-appstore-src": "tetron-appstore-src",
         "tetron-os-src": "tetron-os-src",
         "tetron-src": "tetron-src",
-        "tetron-tui-src": "tetron-tui-src",
-        "tetron-wm-src": "tetron-wm-src"
-      }
-    },
-    "tetron-appstore-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797050318,
-        "narHash": "sha256-43p0f0MK5B2Qb2yPsFA9YoyZToVADlESpwklxoG2lTE=",
-        "owner": "tetronos",
-        "repo": "tetron-appstore",
-        "rev": "3117f77a35142e9fefe03fe6defc576cf95256a7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "tetronos",
-        "repo": "tetron-appstore",
-        "rev": "3117f77a35142e9fefe03fe6defc576cf95256a7",
-        "type": "github"
+        "tetron-tui-src": "tetron-tui-src"
       }
     },
     "tetron-os-src": {
@@ -169,26 +150,8 @@
         "repo": "tetron-tui",
         "type": "github"
       }
-    },
-    "tetron-wm-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797392795,
-        "narHash": "sha256-dRJb05SL+GBIWzLppOBcMgSGbjWMpiViSrWyxL/8wpk=",
-        "owner": "tetronos",
-        "repo": "tetron-wm",
-        "rev": "069a4caf7ed9f43c9438b157e18706e6625aad63",
-        "type": "github"
-      },
-      "original": {
-        "owner": "tetronos",
-        "ref": "v0.15.51",
-        "repo": "tetron-wm",
-        "type": "github"
-      }
     }
   },
   "root": "root",
   "version": 7
 }
-

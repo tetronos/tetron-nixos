@@ -2,6 +2,8 @@
 
 NixOS flavour of [TetronOS](https://github.com/tetronos/tetron-os): VTium console (kmscon as fallback), tetron-wm, tetron mesh. Everything is declarative, built from one flake. Status: beta; the live ISO and its installer are released (https://github.com/tetronos/tetron-nixos/releases).
 
+tetron-wm comes from its release package, not from source: its source is not published. Versions after 0.15.59 are free for noncommercial use only (https://github.com/tetronos/tetron-wm/blob/main/NOTICE.md); the flake allows that one package by name.
+
 The ISO is a minimal system, like the Server edition of the Debian flavor: the console desktop, the tetron mesh, ssh, sound, Wi-Fi firmware and drive mounting, without the Desktop edition's app collections, browser and dictation.
 
 **The tetron-wm Store does not install apps on NixOS yet:** its install recipes use apt (and dnf, pacman, brew), none of them Nix. Add apps to `environment.systemPackages` in the host flake (`/etc/tetronos-config`) and run `nixos-rebuild switch`, or for one user `nix profile install nixpkgs#NAME`.
