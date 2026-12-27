@@ -37,10 +37,21 @@ stdenv.mkDerivation {
     makeWrapper $out/lib/tetron-ladybird/bin/tetron-ladybird $out/bin/tetron-ladybird
     runHook postInstall
   '';
+  # libicudata is one large table that patchelf moves without moving the symbol
+  # that names it: ICU then has no data, and pages crash on text segmentation and
+  # time zones. It needs no other library, so it stays as released.
+  dontAutoPatchelf = true;
+  postFixup = ''
+    icu=$(echo $out/lib/tetron-ladybird/lib/libicudata.so.*)
+    cp "$icu" "$TMPDIR/icudata"
+    autoPatchelf -- $out
+    cp -f "$TMPDIR/icudata" "$icu"
+  '';
   # The version option loads every linked library: a missing one fails here.
   doInstallCheck = true;
   installCheckPhase = ''
     $out/bin/tetron-ladybird --version | grep -qx "tetron-ladybird ${version}"
+    ( cd "$NIX_BUILD_TOP/$sourceRoot/lib" && cmp libicudata.so.* $out/lib/tetron-ladybird/lib/libicudata.so.* )
   '';
   meta = {
     description = "Web browser for the terminal built on the Ladybird engine";
