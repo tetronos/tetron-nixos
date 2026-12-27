@@ -7,16 +7,17 @@
 { config, lib, pkgs, ... }:
 let
   cfg = config.tetron-nixos.firmware.wifi;
-  wifiFirmware = pkgs.runCommand "tetron-nixos-firmware-wifi" { } ''
+  pick = name: globs: pkgs.runCommand "tetron-nixos-firmware-${name}" { } ''
     src=${pkgs.linux-firmware}/lib/firmware
     dst=$out/lib/firmware
     mkdir -p $dst
     cd $src
-    for p in ${lib.concatStringsSep " " cfg}; do
+    for p in ${lib.concatStringsSep " " globs}; do
       for f in $p; do
         [ -e "$f" ] || continue
         mkdir -p "$dst/$(dirname "$f")"
-        cp -rL "$f" "$dst/$f"
+        # Two globs may match one file; store files are read-only, so skip the second.
+        [ -e "$dst/$f" ] || cp -rL "$f" "$dst/$f"
       done
     done
     test -n "$(ls -A $dst)"
@@ -33,6 +34,12 @@ in
       "ath9k_htc" "ath10k" "ath11k" "ath12k" "ath6k" "htc_*.fw" "ar9170*.fw" # Atheros
       "brcm" "cypress"                                             # Broadcom, Cypress
     ];
+  };
+
+  options.tetron-nixos.firmware.graphics = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    default = [ "i915" "xe" "amdgpu" ];
+    description = "Graphics firmware (Intel, AMD) to ship: power management, and any display driver at all on newer AMD.";
   };
 
   # USER 2026-11-24: mobile broadband (ModemManager, libqmi, 67 MiB) is an
@@ -54,7 +61,8 @@ in
         buildInputs = lib.filter (p: lib.getName p != "modemmanager") old.buildInputs;
       }));
     # An empty list (a VM, a wired box) ships no wifi firmware at all.
-    hardware.firmware = lib.optional (cfg != [ ]) wifiFirmware;
+    hardware.firmware = lib.optional (cfg != [ ]) (pick "wifi" cfg)
+      ++ lib.optional (config.tetron-nixos.firmware.graphics != [ ]) (pick "graphics" config.tetron-nixos.firmware.graphics);
     hardware.wirelessRegulatoryDatabase = true;
     networking.networkmanager.enable = true;
     environment.systemPackages = [ pkgs.iw ];

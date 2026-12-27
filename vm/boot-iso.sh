@@ -19,6 +19,7 @@ fi
 qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 2G $fw \
 	-cdrom "$iso" -boot d -vga std -display none \
 	-monitor "unix:$run/mon,server,nowait" -serial "file:$out/serial-$mode.log" \
+	-audiodev none,id=snd0 -device intel-hda -device hda-output,audiodev=snd0 \
 	-nic "user,hostfwd=tcp::$port-:22" -daemonize -pidfile "$run/pid"
 start=$(date +%s)
 mon() { python3 -c 'import socket,sys,time; s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); time.sleep(0.3); s.recv(4096); s.sendall((sys.argv[2]+"\n").encode()); time.sleep(1); s.close()' "$run/mon" "$1"; }
@@ -52,3 +53,8 @@ systemctl --user is-active pipewire.socket pipewire-pulse.socket wireplumber 2>&
 command -v wpctl amixer tetronos-ssh-temp; tetronos-ssh-temp status
 systemctl is-enabled sshd 2>&1; sudo sshd -T 2>/dev/null | grep -iE "^(passwordauthentication|include)"; ls -ld /etc/ssh/sshd_config.d' > "$out/checks-$mode.txt" 2>&1 || true
 cat "$out/checks-$mode.txt"
+# The console user must reach the sound card and the backlight without a logind seat.
+rc=0
+ssh_ 'wpctl status | sed -n "/Sinks:/,/Sources:/p" | grep -q "\[vol:"' && echo "PASS PipeWire has a sound output" || { echo "FAIL PipeWire has no sound output"; rc=1; }
+ssh_ 'cat /etc/udev/rules.d/*backlight* /etc/udev/rules.d/*brightnessctl* 2>/dev/null | grep -q backlight && id -nG | grep -qw video' && echo "PASS the video group gets the backlight" || { echo "FAIL no backlight rule for the video group"; rc=1; }
+exit $rc

@@ -20,6 +20,10 @@ in {
       map (d: "d /etc/skel/${d} 0755 root root -") homeDirs
       ++ lib.concatMap (u: map (d: "d ${u.home}/${d} 0755 ${u.name} ${u.group} -") homeDirs) normalUsers;
 
+    # Brightness: a console login has no logind seat, so logind refuses
+    # SetBrightness. brightnessctl's udev rule gives the video group the backlight.
+    services.udev.packages = [ pkgs.brightnessctl ];
+
     # nix shell nixpkgs#x and nix-shell -p x both work out of the box.
     nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
@@ -40,7 +44,7 @@ in {
     # git: the host config (/etc/tetronos-config) is a git repository owned by
     # root; safe for every user to read (git log, git diff) without sudo.
     programs.git = { enable = true; config.safe.directory = "/etc/tetronos-config"; };
-    environment.systemPackages = [ pkgs.tetronos-ssh-temp ];
+    environment.systemPackages = [ pkgs.tetronos-ssh-temp pkgs.brightnessctl ];
     systemd.services.tetronos-ssh-temp-cleanup = {
       description = "TetronOS: end a temporary ssh login left over from before this boot";
       unitConfig.ConditionPathExists = "/var/lib/tetronos/ssh-temp/state";
