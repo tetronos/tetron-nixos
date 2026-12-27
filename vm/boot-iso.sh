@@ -40,7 +40,7 @@ ssh_ 'set -x
 systemd-analyze 2>/dev/null | head -2
 systemctl is-active kmsconvt@tty1 getty@tty1 tetron 2>&1
 ps -eo comm,args | grep -E "^(kmscon|tetron-wm|agetty)" | cut -c1-120
-tetron --version; tetron status 2>&1 | head -5
+tetron --version; tetron-wm --version; tetron status 2>&1 | head -5
 id; getent group tetron
 ls -l /run/current-system/sw/bin/tetron-wm /run/current-system/sw/bin/kmscon
 free -m | sed -n 2p; df -h / /nix/store 2>/dev/null | tail -2
