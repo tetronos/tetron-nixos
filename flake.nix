@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-    tetron-src = { url = "github:tetronos/tetron/v0.16.2"; flake = false; };
+    tetron-src = { url = "github:tetronos/tetron/v0.16.5"; flake = false; };
     # Same kmscon as the Debian TetronOS (10.0.4); nixpkgs 26.05 ships 9.3.5,
     # which the touchpad patch does not fit (src/config.c and friends differ).
     kmscon-src = { url = "github:kmscon/kmscon/v10.0.4"; flake = false; };
@@ -27,13 +27,13 @@
       # nixpkgs package, so a desktop NixOS or any distro with Nix can use it
       # and every dependency comes from cache.nixos.org.
       suite = final: prev: {
-        tetron = final.callPackage ./pkgs/tetron.nix { src = tetron-src; version = "0.16.2"; };
+        tetron = final.callPackage ./pkgs/tetron.nix { src = tetron-src; version = "0.16.5"; };
         # Release .deb, not source: the hashes are the release's .deb.sha256 files.
         tetron-wm = final.callPackage ./pkgs/tetron-wm.nix {
-          version = "0.15.59";
+          version = "0.16.0";
           hashes = {
-            amd64 = "66e8e6b115718a279de65d49e2613cbc528b477666e2ef0ac6e7e92cb99d27a3";
-            arm64 = "76272795ba001847932f639a5ae1b1def5ab634cac107757f3fc18f518ce8dcb";
+            amd64 = "2a2a4e6a2ea003f60a7ad8a6bd318bd1a001f3e49f2c7210c920effc0aecab66";
+            arm64 = "b01b361cbad697181f639baaab326290a8d21014a9c1950ead4014d192bb957a";
           };
         };
         tetron-tui = final.callPackage ./pkgs/tetron-tui.nix { src = tetron-tui-src; version = "0.15.9"; };

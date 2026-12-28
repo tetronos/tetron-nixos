@@ -156,16 +156,16 @@
     "tetron-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797284861,
-        "narHash": "sha256-LBS3VsfOrhPdnYLQFpRYT1g/TE2bs/PkPwQ//lATK8w=",
+        "lastModified": 1798366833,
+        "narHash": "sha256-IPLxRrUs1JfqfbrTPqWtz+Pc3+LJT6yRJace7L/UxEY=",
         "owner": "tetronos",
         "repo": "tetron",
-        "rev": "867c7e4fe01eb0d5df9f9fc6f4b40c5cf0f9d353",
+        "rev": "7069eb756ccfc3d3940cf7bfbe3750e65cd717b7",
         "type": "github"
       },
       "original": {
         "owner": "tetronos",
-        "ref": "v0.16.2",
+        "ref": "v0.16.5",
         "repo": "tetron",
         "type": "github"
       }
